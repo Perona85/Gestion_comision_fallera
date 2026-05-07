@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+@import "tailwindcss";
+
+:root {
+  --brand-bg: #FDFCF8;
+  --brand-secondary: #1A1A1A;
+  --brand-surface: #FFFFFF;
+}
+
+.dark {
+  --brand-bg: #0D0D0D;
+  --brand-secondary: #FDFCF8;
+  --brand-surface: #121212;
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+  --color-brand-primary: #FF6321;
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-surface: var(--brand-surface);
+}
+
+@layer base {
+  body {
+    @apply bg-brand-bg text-brand-secondary font-sans antialiased transition-colors duration-300;
+  }
+}
+
+@layer components {
+  .editorial-heading {
+    @apply font-serif italic uppercase;
+  }
+  
+  .micro-label {
+    @apply text-[10px] uppercase tracking-[0.2em] font-bold text-brand-secondary/40 dark:text-brand-secondary/60;
+  }
+
+  .editorial-card {
+    @apply bg-brand-surface border border-brand-secondary/10 dark:border-brand-secondary/20 rounded-none transition-colors duration-300;
+  }
+
+  .logo-profiled {
+    filter: drop-shadow(0 0 0.5px rgba(255,255,255,0.8)) drop-shadow(0 0 1px rgba(255,255,255,0.5));
+  }
+}
+
+
