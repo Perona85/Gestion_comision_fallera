@@ -25,6 +25,10 @@ export default function Users({ user: currentUser }: { user: User }) {
   const [newCharge, setNewCharge] = useState({ concept: '', amount: '' });
   const [selectedFamilyMembers, setSelectedFamilyMembers] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'pending' | 'blocked'>('all');
+  const [sortConfig, setSortConfig] = useState<{ key: keyof User; direction: 'asc' | 'desc' } | null>({
+    key: 'full_name',
+    direction: 'asc'
+  });
   const { t } = useLanguage();
 
   const [modalConfig, setModalConfig] = useState<{
@@ -279,6 +283,39 @@ export default function Users({ user: currentUser }: { user: User }) {
     return matchesSearch && matchesStatus;
   });
 
+  const sortedUsers = [...filteredUsers].sort((a, b) => {
+    if (!sortConfig) return 0;
+    
+    let aValue: any = a[sortConfig.key as keyof User];
+    let bValue: any = b[sortConfig.key as keyof User];
+
+    if (typeof aValue === 'string') aValue = aValue.toLowerCase();
+    if (typeof bValue === 'string') bValue = bValue.toLowerCase();
+
+    if (aValue === bValue) return 0;
+    if (aValue === null || aValue === undefined) return 1;
+    if (bValue === null || bValue === undefined) return -1;
+
+    if (sortConfig.direction === 'asc') {
+      return aValue > bValue ? 1 : -1;
+    } else {
+      return aValue < bValue ? 1 : -1;
+    }
+  });
+
+  const requestSort = (key: keyof User) => {
+    let direction: 'asc' | 'desc' = 'asc';
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const getSortIcon = (key: keyof User) => {
+    if (!sortConfig || sortConfig.key !== key) return <Filter size={10} className="ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />;
+    return sortConfig.direction === 'asc' ? <Plus size={10} className="ml-1 rotate-45" /> : <Plus size={10} className="ml-1" />;
+  };
+
   const stats = {
     total: users.length,
     active: users.filter(u => u.status === 'active').length,
@@ -296,20 +333,20 @@ export default function Users({ user: currentUser }: { user: User }) {
         <div className="flex flex-wrap items-center gap-2 md:gap-3">
            {canViewFinancialData && (
              <div className="flex flex-wrap gap-3 items-center">
-               <button onClick={exportAllBalancesToPDF} className="flex items-center gap-2 bg-brand-primary text-white px-4 py-2 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-secondary transition-all shadow-lg group">
+               <button onClick={exportAllBalancesToPDF} className="flex items-center gap-2 bg-brand-primary text-brand-bg px-4 py-2 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-secondary transition-all shadow-lg group">
                   <Download size={12} className="group-hover:translate-y-0.5 transition-transform" /> {t.users.table.balance} PDF
                </button>
-               <button onClick={exportAllBalancesToExcel} className="flex items-center gap-2 bg-brand-primary text-white px-4 py-2 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-secondary transition-all shadow-lg group">
+               <button onClick={exportAllBalancesToExcel} className="flex items-center gap-2 bg-brand-primary text-brand-bg px-4 py-2 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-secondary transition-all shadow-lg group">
                   <Download size={12} className="group-hover:translate-y-0.5 transition-transform" /> {t.users.table.balance} Excel
                </button>
                <div className="hidden xl:block w-px h-8 bg-brand-secondary/10 mx-2" />
              </div>
            )}
            <div className="flex flex-wrap gap-3">
-             <button onClick={exportCensusToPDF} className="flex items-center gap-2 bg-brand-surface px-4 py-2 border border-brand-secondary/20 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-secondary hover:text-white transition-all">
+             <button onClick={exportCensusToPDF} className="flex items-center gap-2 bg-brand-surface px-4 py-2 border border-brand-secondary/20 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-secondary hover:text-brand-bg transition-all">
                 Cens PDF
              </button>
-             <button onClick={exportCensusToExcel} className="flex items-center gap-2 bg-brand-surface px-4 py-2 border border-brand-secondary/20 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-secondary hover:text-white transition-all">
+             <button onClick={exportCensusToExcel} className="flex items-center gap-2 bg-brand-surface px-4 py-2 border border-brand-secondary/20 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-secondary hover:text-brand-bg transition-all">
                 Cens Excel
              </button>
            </div>
@@ -318,14 +355,14 @@ export default function Users({ user: currentUser }: { user: User }) {
                 {selectedUsers.length > 0 && (
                   <button 
                    onClick={() => setShowChargeModal(true)}
-                   className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-brand-secondary text-white px-6 py-2 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-primary transition-all shadow-lg"
+                   className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-brand-secondary text-brand-bg px-6 py-2 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-primary transition-all shadow-lg"
                   >
                      {t.users.bulkCharge} ({selectedUsers.length})
                   </button>
                 )}
                <button 
                 onClick={() => setShowAddModal(true)}
-                className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-brand-primary text-white px-6 py-2 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-secondary transition-all"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-brand-primary text-brand-bg px-6 py-2 text-[10px] uppercase font-bold tracking-widest hover:bg-brand-secondary transition-all"
                >
                   {t.users.addNew}
                </button>
@@ -410,11 +447,11 @@ export default function Users({ user: currentUser }: { user: User }) {
       {/* Content - Desktop Table View */}
       <div className="hidden lg:block border border-brand-secondary/10 bg-brand-surface transition-colors shadow-sm relative">
         <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-left border-collapse table-fixed min-w-[1000px]">
+          <table className="w-full text-left border-collapse table-auto">
             <thead className="sticky top-0 z-20 bg-brand-surface shadow-[0_1px_0_rgba(0,0,0,0.1)]">
               <tr className="border-b border-brand-secondary/10">
                 {isAdmin && (
-                  <th className="px-8 py-5 w-20 sticky left-0 bg-brand-surface z-30">
+                  <th className="px-6 py-5 w-16 sticky left-0 bg-brand-surface z-30">
                     <input 
                       type="checkbox"
                       className="w-4 h-4 rounded-none border-brand-secondary/20 text-brand-primary focus:ring-brand-primary cursor-pointer"
@@ -426,17 +463,48 @@ export default function Users({ user: currentUser }: { user: User }) {
                     />
                   </th>
                 )}
-                <th className="px-8 py-5 w-80 micro-label sticky left-[80px] bg-brand-surface z-30">{t.users.table.member}</th>
-                <th className="px-8 py-5 w-40 micro-label">{t.users.table.id}</th>
-                <th className="px-8 py-5 w-40 micro-label">{t.users.table.role}</th>
-                <th className="px-8 py-5 w-40 micro-label">{t.users.table.status}</th>
-                <th className="px-8 py-5 w-32 micro-label text-center">{t.users.family}</th>
-                {canViewFinancialData && <th className="px-8 py-5 w-40 micro-label text-right">{t.users.table.balance}</th>}
-                <th className="px-4 py-5 w-64 bg-brand-surface sticky right-0 z-30 shadow-[-10px_0_15px_-5px_rgba(0,0,0,0.05)] border-l border-brand-secondary/5"></th>
+                <th 
+                  onClick={() => requestSort('full_name')}
+                  className="px-6 py-5 w-auto max-w-[250px] micro-label sticky left-[64px] bg-brand-surface z-30 cursor-pointer group hover:bg-brand-secondary/5 transition-colors"
+                >
+                  <div className="flex items-center">
+                    {t.users.table.member}
+                    {getSortIcon('full_name')}
+                  </div>
+                </th>
+                <th 
+                  onClick={() => requestSort('dni')}
+                  className="px-6 py-5 w-32 micro-label cursor-pointer group hover:bg-brand-secondary/5 transition-colors"
+                >
+                  <div className="flex items-center">
+                    {t.users.table.id}
+                    {getSortIcon('dni')}
+                  </div>
+                </th>
+                <th 
+                  onClick={() => requestSort('role_name')}
+                  className="px-6 py-5 w-32 micro-label cursor-pointer group hover:bg-brand-secondary/5 transition-colors"
+                >
+                  <div className="flex items-center">
+                    {t.users.table.role}
+                    {getSortIcon('role_name')}
+                  </div>
+                </th>
+                <th 
+                  onClick={() => requestSort('status')}
+                  className="px-6 py-5 w-32 micro-label cursor-pointer group hover:bg-brand-secondary/5 transition-colors"
+                >
+                  <div className="flex items-center">
+                    {t.users.table.status}
+                    {getSortIcon('status')}
+                  </div>
+                </th>
+                <th className="px-6 py-5 w-24 micro-label text-center">{t.users.family}</th>
+                <th className="px-4 py-5 w-48 bg-brand-surface sticky right-0 z-30 shadow-[-10px_0_15px_-5px_rgba(0,0,0,0.05)] border-l border-brand-secondary/5"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-brand-secondary/5">
-              {filteredUsers.map((u, i) => (
+              {sortedUsers.map((u, i) => (
                 <motion.tr 
                   key={u.id}
                   initial={{ opacity: 0 }}
@@ -450,7 +518,7 @@ export default function Users({ user: currentUser }: { user: User }) {
                   }}
                 >
                   {isAdmin && (
-                    <td className="px-8 py-4 sticky left-0 bg-inherit z-10">
+                    <td className="px-6 py-4 sticky left-0 bg-inherit z-10">
                       <input 
                         type="checkbox"
                         className="w-4 h-4 rounded-none border-brand-secondary/20 text-brand-primary focus:ring-brand-primary cursor-pointer"
@@ -459,10 +527,10 @@ export default function Users({ user: currentUser }: { user: User }) {
                       />
                     </td>
                   )}
-                  <td className="px-8 py-4 sticky left-[80px] bg-inherit z-10 border-r border-brand-secondary/5 shadow-[5px_0_10px_-5px_rgba(0,0,0,0.02)]">
-                    <div className="flex items-center gap-4">
+                  <td className="px-6 py-4 sticky left-[64px] bg-inherit z-10 border-r border-brand-secondary/5 shadow-[5px_0_10px_-5px_rgba(0,0,0,0.02)]">
+                    <div className="flex items-center gap-4 max-w-[250px]">
                       <div className="w-10 h-10 bg-brand-secondary/10 dark:bg-brand-secondary/30 rounded-none flex items-center justify-center font-bold text-brand-secondary/20 text-xs flex-shrink-0">
-                        {u.username[0].toUpperCase()}
+                        {(u.username || 'U')[0].toUpperCase()}
                       </div>
                       <div className="truncate">
                         <div className="flex items-center gap-2 mb-1">
@@ -475,18 +543,18 @@ export default function Users({ user: currentUser }: { user: User }) {
                       </div>
                     </div>
                   </td>
-                  <td className="px-8 py-4">
+                  <td className="px-6 py-4">
                     <div className="space-y-1 font-mono text-[10px] text-brand-secondary/60">
                       <p>{u.dni || t.users.noDNI}</p>
                       <p>{u.phone || '--'}</p>
                     </div>
                   </td>
-                  <td className="px-8 py-4">
+                  <td className="px-6 py-4">
                     <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-brand-secondary/80">
                       {u.role_name}
                     </span>
                   </td>
-                  <td className="px-8 py-4">
+                  <td className="px-6 py-4">
                     <div className="flex items-center">
                        <span className={`px-2 py-1 text-[9px] font-black uppercase tracking-widest border transition-colors ${
                          u.status === 'active' 
@@ -499,7 +567,7 @@ export default function Users({ user: currentUser }: { user: User }) {
                        </span>
                     </div>
                   </td>
-                  <td className="px-8 py-4 text-center">
+                  <td className="px-6 py-4 text-center">
                     <div className="flex items-center justify-center gap-2">
                       <span className="font-mono text-xs text-brand-secondary/40">
                         {Array.isArray(u.family_members) ? u.family_members.length : 0}
@@ -509,15 +577,6 @@ export default function Users({ user: currentUser }: { user: User }) {
                       )}
                     </div>
                   </td>
-                  {canViewFinancialData && (
-                    <td className="px-8 py-4 text-right">
-                      <div className="flex flex-col">
-                        <span className={`font-mono text-xs font-bold ${(balances[u.id]?.total_paid - balances[u.id]?.total_charges) < 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                          {((balances[u.id]?.total_paid || 0) - (balances[u.id]?.total_charges || 0)).toLocaleString()}€
-                        </span>
-                      </div>
-                    </td>
-                  )}
                   <td className="px-4 py-4 text-right sticky right-0 bg-inherit z-10 border-l border-brand-secondary/5 shadow-[-10px_0_15px_-5px_rgba(0,0,0,0.05)]">
                     <div className="flex items-center justify-end gap-1.5 overflow-x-visible">
                       {isAdmin && u.status === 'pending' && (
@@ -550,7 +609,7 @@ export default function Users({ user: currentUser }: { user: User }) {
                       {isAdmin && (
                         <button 
                           onClick={(e) => { e.stopPropagation(); setEditingUser(u); }}
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-secondary/5 text-brand-secondary/60 hover:bg-brand-secondary hover:text-white transition-all text-[9px] font-black uppercase tracking-tighter"
+                          className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-secondary/5 text-brand-secondary/60 hover:bg-brand-secondary hover:text-brand-bg transition-all text-[9px] font-black uppercase tracking-tighter"
                         >
                           <Edit2 size={12} />
                         </button>
@@ -575,7 +634,7 @@ export default function Users({ user: currentUser }: { user: User }) {
 
       {/* Content - Mobile Card View */}
       <div className="grid grid-cols-1 gap-4 lg:hidden">
-        {filteredUsers.map((u, i) => (
+        {sortedUsers.map((u, i) => (
           <motion.div
             key={u.id}
             initial={{ opacity: 0, y: 10 }}
@@ -621,15 +680,7 @@ export default function Users({ user: currentUser }: { user: User }) {
                 <p className="text-[8px] uppercase font-black tracking-widest text-brand-secondary/20">Teléfono</p>
                 <p className="font-mono text-xs text-brand-secondary/60">{u.phone || '--'}</p>
               </div>
-              {canViewFinancialData && (
-                <div className="space-y-1">
-                  <p className="text-[8px] uppercase font-black tracking-widest text-brand-secondary/20">Saldo</p>
-                  <p className={`font-mono text-xs font-bold ${(balances[u.id]?.total_paid - balances[u.id]?.total_charges) < 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
-                    {((balances[u.id]?.total_paid || 0) - (balances[u.id]?.total_charges || 0)).toLocaleString()}€
-                  </p>
-                </div>
-              )}
-              <div className="space-y-1 text-right">
+              <div className="space-y-1">
                 <p className="text-[8px] uppercase font-black tracking-widest text-brand-secondary/20">Familiares</p>
                 <p className="font-mono text-xs text-brand-secondary/60">{Array.isArray(u.family_members) ? u.family_members.length : 0} membres</p>
               </div>
@@ -637,10 +688,10 @@ export default function Users({ user: currentUser }: { user: User }) {
 
             <div className="flex flex-wrap gap-2 pt-2">
               {isAdmin && u.status === 'pending' && (
-                <button onClick={(e) => { e.stopPropagation(); handleUpdateStatus(u.id, u, 'active'); }} className="flex-1 py-3 bg-emerald-500 text-white text-[9px] font-black uppercase tracking-widest flex items-center justify-center gap-2"><UserCheck size={14}/> Validar</button>
+                <button onClick={(e) => { e.stopPropagation(); handleUpdateStatus(u.id, u, 'active'); }} className="flex-1 py-3 bg-emerald-500 text-brand-bg text-[9px] font-black uppercase tracking-widest flex items-center justify-center gap-2"><UserCheck size={14}/> Validar</button>
               )}
               {isAdmin && (
-                <button onClick={(e) => { e.stopPropagation(); setEditingUser(u); }} className="flex-1 py-3 bg-brand-secondary text-white text-[9px] font-black uppercase tracking-widest flex items-center justify-center gap-2"><Edit2 size={14}/> Editar</button>
+                <button onClick={(e) => { e.stopPropagation(); setEditingUser(u); }} className="flex-1 py-3 bg-brand-secondary text-brand-bg text-[9px] font-black uppercase tracking-widest flex items-center justify-center gap-2"><Edit2 size={14}/> Editar</button>
               )}
               {isAdmin && u.id !== currentUser.id && (
                 <button onClick={(e) => { e.stopPropagation(); handleDeleteUser(u.id); }} className="p-3 bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition-all"><Trash2 size={16}/></button>
@@ -896,7 +947,7 @@ export default function Users({ user: currentUser }: { user: User }) {
                 </div>
 
                 <div className="md:col-span-2 pt-8">
-                  <button className="w-full h-16 bg-brand-secondary text-white font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all">
+                  <button className="w-full h-16 bg-brand-secondary text-brand-bg font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all">
                     {t.users.registerMember}
                   </button>
                 </div>
@@ -994,7 +1045,7 @@ export default function Users({ user: currentUser }: { user: User }) {
                 )}
 
                 <div className="pt-8">
-                  <button className="w-full h-16 bg-brand-secondary text-white font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all">
+                  <button className="w-full h-16 bg-brand-secondary text-brand-bg font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all">
                     {t.users.generateCharges} {selectedFamilyMembers.length > 0 ? `(${(parseFloat(newCharge.amount || '0') * (1 + selectedFamilyMembers.length)).toFixed(2)}€ ${t.dashboard.distribution})` : ''}
                   </button>
                 </div>
@@ -1301,7 +1352,7 @@ export default function Users({ user: currentUser }: { user: User }) {
                                           });
                                           setShowAddModal(true);
                                         }}
-                                        className="py-1 bg-brand-primary/10 text-brand-primary text-[7px] font-black uppercase tracking-widest hover:bg-brand-primary hover:text-white transition-all rounded"
+                                        className="py-1 bg-brand-primary/10 text-brand-primary text-[7px] font-black uppercase tracking-widest hover:bg-brand-primary hover:text-brand-bg transition-all rounded"
                                       >
                                         Promocionar a Usuari
                                       </button>
@@ -1317,7 +1368,7 @@ export default function Users({ user: currentUser }: { user: User }) {
                 </div>
 
                 <div className="md:col-span-2 pt-8">
-                  <button className="w-full h-16 bg-brand-secondary text-white font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all">
+                  <button className="w-full h-16 bg-brand-secondary text-brand-bg font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all">
                     Guardar Canvis
                   </button>
                 </div>

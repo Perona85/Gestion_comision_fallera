@@ -109,6 +109,7 @@ export interface CensusMember {
 export interface CensusFamily {
   userId: number;
   headName: string;
+  headAvatar?: string | null;
   members: CensusMember[];
 }
 

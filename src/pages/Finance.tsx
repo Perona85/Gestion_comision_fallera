@@ -112,8 +112,8 @@ export default function Finance({ user }: { user: User }) {
   });
 
   const categoriesByGroup = {
-    income: dbCategories.filter(c => c.type === 'income').map(c => c.name),
-    expense: dbCategories.filter(c => c.type === 'expense').map(c => c.name)
+    income: dbCategories.filter(c => c.type === 'income').map(c => c.name).sort((a, b) => a.localeCompare(b)),
+    expense: dbCategories.filter(c => c.type === 'expense').map(c => c.name).sort((a, b) => a.localeCompare(b))
   };
 
   const isAdmin = user.role_name?.toLowerCase() === 'administrador';
@@ -418,7 +418,7 @@ export default function Finance({ user }: { user: User }) {
           className={`pb-4 text-[9px] md:text-[11px] font-black uppercase tracking-widest md:tracking-[0.3em] transition-all relative group ${activeTab === 'collections' ? 'text-brand-secondary' : 'text-brand-secondary/20 hover:text-brand-secondary/40'}`}
         >
           {t.finance.collections || 'Cobros y Deudas'}
-          {debtorsWithPendingCount > 0 && <span className="ml-2 px-1.5 py-0.5 bg-brand-primary text-white text-[8px] rounded-full group-hover:scale-110 transition-transform">{debtorsWithPendingCount}</span>}
+          {debtorsWithPendingCount > 0 && <span className="ml-2 px-1.5 py-0.5 bg-brand-primary text-brand-bg text-[8px] rounded-full group-hover:scale-110 transition-transform">{debtorsWithPendingCount}</span>}
           {activeTab === 'collections' && <motion.div layoutId="tab-underline" className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-primary" />}
         </button>
         {isAdmin && (
@@ -448,7 +448,7 @@ export default function Finance({ user }: { user: User }) {
                   <button
                     key={t}
                     onClick={() => setTypeFilter(t as any)}
-                    className={`px-4 py-1.5 text-[9px] font-black uppercase tracking-widest transition-all ${typeFilter === t ? 'bg-brand-secondary text-white shadow-lg' : 'text-brand-secondary/40 hover:text-brand-secondary/60'}`}
+                    className={`px-4 py-1.5 text-[9px] font-black uppercase tracking-widest transition-all ${typeFilter === t ? 'bg-brand-secondary text-brand-bg shadow-lg' : 'text-brand-secondary/40 hover:text-brand-secondary/60'}`}
                   >
                     {t === 'all' ? 'Todos' : t === 'income' ? 'Ingresos' : 'Gastos'}
                   </button>
@@ -649,15 +649,15 @@ export default function Finance({ user }: { user: User }) {
             {canManageCharges && (
               <button
                 onClick={() => setShowExtraChargeModal(true)}
-                className={`px-6 py-2 bg-brand-primary text-white text-[9px] font-black uppercase tracking-widest hover:bg-brand-secondary transition-all shadow-xl active:scale-95 mr-2`}
+                className={`px-6 py-2 bg-brand-primary text-brand-bg text-[9px] font-black uppercase tracking-widest hover:bg-brand-secondary transition-all shadow-xl active:scale-95 mr-2`}
               >
                 {t.users.bulkCharge || 'CARGAR EXTRA'}
               </button>
             )}
-            <button
-              onClick={() => setMonthFilter(0)}
-              className={`px-4 py-1.5 text-[9px] font-black uppercase tracking-widest transition-all ${monthFilter === 0 ? 'bg-brand-secondary text-white shadow-lg' : 'text-brand-secondary/40 hover:text-brand-secondary/60'}`}
-            >
+              <button
+                onClick={() => setMonthFilter(0)}
+                className={`px-4 py-1.5 text-[9px] font-black uppercase tracking-widest transition-all ${monthFilter === 0 ? 'bg-brand-secondary text-brand-bg shadow-lg' : 'text-brand-secondary/40 hover:text-brand-secondary/60'}`}
+              >
               Tots els mesos
             </button>
             <select 
@@ -763,7 +763,7 @@ export default function Finance({ user }: { user: User }) {
                                     <div className="flex gap-2">
                                       <button 
                                         onClick={() => handleVerifyQuota(u.id, q.year, q.month, q.amount, 'paid')}
-                                        className="p-2 bg-brand-secondary text-white hover:bg-brand-primary transition-all rounded-full"
+                                        className="p-2 bg-brand-secondary text-brand-bg hover:bg-brand-primary transition-all rounded-full"
                                         title="Verificar Pago"
                                       >
                                         <CheckCircle2 size={16} />
@@ -861,7 +861,7 @@ export default function Finance({ user }: { user: User }) {
                                     <div className="flex gap-2">
                                       <button 
                                         onClick={() => handleApproveCharge(c.id)}
-                                        className="p-2 bg-brand-secondary text-white hover:bg-brand-primary transition-all rounded-full"
+                                        className="p-2 bg-brand-secondary text-brand-bg hover:bg-brand-primary transition-all rounded-full"
                                         title="Verificar Pago"
                                       >
                                         <CheckCircle2 size={16} />
@@ -1126,7 +1126,7 @@ export default function Finance({ user }: { user: User }) {
                  )}
 
                  <div className="pt-8">
-                    <button className="w-full h-16 bg-brand-secondary text-white font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all shadow-xl shadow-brand-primary/10">
+                    <button className="w-full h-16 bg-brand-secondary text-brand-bg font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all shadow-xl shadow-brand-primary/10">
                        {t.extraCharges?.submit || 'Aplicar Cargo'}
                     </button>
                  </div>
@@ -1135,83 +1135,84 @@ export default function Finance({ user }: { user: User }) {
         </div>
       )}
       {showAddModal && (
-        <div className="fixed inset-0 z-[100] flex justify-center overflow-y-auto bg-brand-secondary/80 backdrop-blur-md p-8 sm:p-20">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-secondary/80 backdrop-blur-md p-4 sm:p-8">
            <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-brand-bg p-12 max-w-xl w-full shadow-2xl relative border border-brand-secondary/10 my-auto"
+            className="bg-brand-bg p-8 md:p-12 max-w-xl w-full shadow-2xl relative border border-brand-secondary/10 flex flex-col max-h-[95vh]"
            >
               <button 
                 onClick={() => setShowAddModal(false)}
-                className="absolute top-8 right-8 p-2 hover:bg-brand-secondary/5 transition-colors"
+                className="absolute top-6 right-6 p-2 hover:bg-brand-secondary/5 transition-colors z-10"
               >
                 <Plus className="rotate-45 text-brand-secondary/40" size={24} />
               </button>
-              <header className="mb-12">
-                <h2 className="text-5xl font-serif italic mb-2 leading-none">{t.finance.addNew}.</h2>
-                <div className="w-12 h-0.5 bg-brand-primary mt-4" />
-              </header>
+              
+              <div className="overflow-y-auto flex-1 no-scrollbar pr-2">
+                <header className="mb-8">
+                  <h2 className="text-4xl md:text-5xl font-serif italic mb-2 leading-none">{t.finance.addNew}.</h2>
+                  <div className="w-12 h-0.5 bg-brand-primary mt-4" />
+                </header>
 
-              <form onSubmit={handleAdd} className="space-y-10">
-                 <div className="flex bg-brand-secondary/5 p-1 rounded-none">
-                    {['expense', 'income'].map((type) => (
-                      <button
-                        key={type}
-                        type="button"
-                        onClick={() => setNewTx({ ...newTx, type: type as any, category_name: categoriesByGroup[type as 'income'|'expense'][0] || '' })}
-                        className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-all ${
-                          newTx.type === type ? 'bg-brand-secondary text-white' : 'text-brand-secondary/30 hover:text-brand-secondary'
-                        }`}
-                      >
-                        {type === 'income' ? 'Ingreso' : 'Gasto'}
+                <form onSubmit={handleAdd} className="space-y-6 md:space-y-8">
+                   <div className="flex bg-brand-secondary/5 p-1 rounded-none">
+                      {['expense', 'income'].map((type) => (
+                        <button
+                          key={type}
+                          type="button"
+                          onClick={() => setNewTx({ ...newTx, type: type as any, category_name: categoriesByGroup[type as 'income'|'expense'][0] || '' })}
+                          className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-all ${
+                            newTx.type === type ? 'bg-brand-secondary text-brand-bg' : 'text-brand-secondary/30 hover:text-brand-secondary'
+                          }`}
+                        >
+                          {type === 'income' ? 'Ingreso' : 'Gasto'}
+                        </button>
+                      ))}
+                   </div>
+
+                   <div className="grid grid-cols-2 gap-8 md:gap-10">
+                      <div className="space-y-1 group">
+                         <label className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-secondary/40 group-focus-within:text-brand-primary transition-colors">Import (€)</label>
+                         <input required type="number" step="0.01" className="w-full px-0 py-2 md:py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all font-mono text-xl"
+                           placeholder="0.00" value={newTx.amount} onChange={e => setNewTx({...newTx, amount: e.target.value})} />
+                      </div>
+                      <div className="space-y-1 group">
+                         <label className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-secondary/40 group-focus-within:text-brand-primary transition-colors">Categoria</label>
+                         <select className="w-full px-0 py-2 md:py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all font-bold uppercase text-[10px] tracking-widest appearance-none"
+                           value={newTx.category_name} onChange={e => setNewTx({...newTx, category_name: e.target.value})}>
+                            {categoriesByGroup[newTx.type as 'income'|'expense'].map(c => <option key={c} value={c}>{c}</option>)}
+                         </select>
+                      </div>
+                   </div>
+
+                   <div className="space-y-1 group">
+                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-secondary/40 group-focus-within:text-brand-primary transition-colors">Concepte / Descripció</label>
+                      <input required className="w-full px-0 py-2 md:py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all font-serif italic text-xl"
+                        placeholder="Ej: Pago banda de música" value={newTx.description} onChange={e => setNewTx({...newTx, description: e.target.value})} />
+                   </div>
+
+                   <div className="space-y-1 group">
+                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-secondary/40 group-focus-within:text-brand-primary transition-colors">Data</label>
+                      <input type="date" className="w-full px-0 py-2 md:py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all font-mono text-sm"
+                        value={newTx.date} onChange={e => setNewTx({...newTx, date: e.target.value})} />
+                   </div>
+
+                   <div className="space-y-1 group">
+                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-secondary/40 group-focus-within:text-brand-primary transition-colors">Assignar a Membre (Opcional)</label>
+                      <select className="w-full px-0 py-2 md:py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all font-bold uppercase text-[10px] tracking-widest appearance-none"
+                        value={newTx.user_id} onChange={e => setNewTx({...newTx, user_id: e.target.value})}>
+                         <option value="">Cap membre (General)</option>
+                         {users.map(u => <option key={u.id} value={u.id}>{u.full_name} ({u.username})</option>)}
+                      </select>
+                   </div>
+
+                   <div className="pt-4 md:pt-8">
+                      <button className="w-full h-16 bg-brand-secondary text-brand-bg font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all active:scale-[0.98]">
+                         Registrar Moviment
                       </button>
-                    ))}
-                 </div>
-
-                 <div className="grid grid-cols-2 gap-10">
-                    <div className="space-y-2 group">
-                       <label className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-secondary/40 group-focus-within:text-brand-primary transition-colors">Import (€)</label>
-                       <div className="relative">
-                          <input required type="number" step="0.01" className="w-full px-0 py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all font-mono text-xl"
-                            placeholder="0.00" value={newTx.amount} onChange={e => setNewTx({...newTx, amount: e.target.value})} />
-                       </div>
-                    </div>
-                    <div className="space-y-2 group">
-                       <label className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-secondary/40 group-focus-within:text-brand-primary transition-colors">Categoria</label>
-                       <select className="w-full px-0 py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all font-bold uppercase text-[10px] tracking-widest appearance-none"
-                         value={newTx.category_name} onChange={e => setNewTx({...newTx, category_name: e.target.value})}>
-                          {categoriesByGroup[newTx.type as 'income'|'expense'].map(c => <option key={c} value={c}>{c}</option>)}
-                       </select>
-                    </div>
-                 </div>
-
-                 <div className="space-y-2 group">
-                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-secondary/40 group-focus-within:text-brand-primary transition-colors">Concepte / Descripció</label>
-                    <input required className="w-full px-0 py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all font-serif italic text-xl"
-                      placeholder="Ej: Pago banda de música" value={newTx.description} onChange={e => setNewTx({...newTx, description: e.target.value})} />
-                 </div>
-
-                 <div className="space-y-2 group">
-                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-secondary/40 group-focus-within:text-brand-primary transition-colors">Data</label>
-                    <input type="date" className="w-full px-0 py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all font-mono text-sm"
-                      value={newTx.date} onChange={e => setNewTx({...newTx, date: e.target.value})} />
-                 </div>
-
-                 <div className="space-y-2 group">
-                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-secondary/40 group-focus-within:text-brand-primary transition-colors">Assignar a Membre (Opcional)</label>
-                    <select className="w-full px-0 py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all font-bold uppercase text-[10px] tracking-widest appearance-none"
-                      value={newTx.user_id} onChange={e => setNewTx({...newTx, user_id: e.target.value})}>
-                       <option value="">Cap membre (General)</option>
-                       {users.map(u => <option key={u.id} value={u.id}>{u.full_name} ({u.username})</option>)}
-                    </select>
-                 </div>
-
-                 <div className="pt-8">
-                    <button className="w-full h-16 bg-brand-secondary text-white font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all active:scale-[0.98]">
-                       Registrar Moviment
-                    </button>
-                 </div>
-              </form>
+                   </div>
+                </form>
+              </div>
            </motion.div>
         </div>
       )}
@@ -1247,7 +1248,7 @@ export default function Finance({ user }: { user: User }) {
                 </div>
 
                 <div className="pt-8">
-                  <button className="w-full h-16 bg-brand-secondary text-white font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all shadow-xl shadow-brand-primary/10">
+                  <button className="w-full h-16 bg-brand-secondary text-brand-bg font-bold uppercase tracking-widest text-[11px] hover:bg-brand-primary transition-all shadow-xl shadow-brand-primary/10">
                     {t.common.save}
                   </button>
                 </div>

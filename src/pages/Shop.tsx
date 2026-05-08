@@ -278,20 +278,20 @@ export default function Shop({ user }: { user: any }) {
         <nav className="flex flex-wrap gap-2">
           <button 
             onClick={() => setActiveTab('catalog')}
-            className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'catalog' ? 'bg-brand-secondary text-white' : 'bg-brand-secondary/5 text-brand-secondary/40 hover:bg-brand-secondary/10'}`}
+            className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'catalog' ? 'bg-brand-secondary text-brand-bg' : 'bg-brand-secondary/5 text-brand-secondary/40 hover:bg-brand-secondary/10'}`}
           >
             {t.shop?.catalog || 'Catálogo'}
           </button>
           <button 
             onClick={() => setActiveTab('my-orders')}
-            className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'my-orders' ? 'bg-brand-secondary text-white' : 'bg-brand-secondary/5 text-brand-secondary/40 hover:bg-brand-secondary/10'}`}
+            className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'my-orders' ? 'bg-brand-secondary text-brand-bg' : 'bg-brand-secondary/5 text-brand-secondary/40 hover:bg-brand-secondary/10'}`}
           >
             {t.shop?.myOrders || 'Mis Pedidos'}
           </button>
           {canManageOrders && (
             <button 
               onClick={() => setActiveTab('admin-orders')}
-              className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest transition-all relative flex items-center gap-2 ${activeTab === 'admin-orders' ? 'bg-brand-primary text-white' : 'bg-brand-secondary/5 text-brand-secondary/40 hover:bg-brand-secondary/10'}`}
+              className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest transition-all relative flex items-center gap-2 ${activeTab === 'admin-orders' ? 'bg-brand-primary text-brand-bg' : 'bg-brand-secondary/5 text-brand-secondary/40 hover:bg-brand-secondary/10'}`}
             >
               {t.shop?.pendingOrders || 'Verificar Pedidos'}
               {adminOrders.length > 0 && activeTab !== 'admin-orders' && (
@@ -302,7 +302,7 @@ export default function Shop({ user }: { user: any }) {
           {isAdmin && (
             <button 
               onClick={() => setActiveTab('admin-products')}
-              className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'admin-products' ? 'bg-brand-secondary text-white' : 'bg-brand-secondary/5 text-brand-secondary/40 hover:bg-brand-secondary/10'}`}
+              className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'admin-products' ? 'bg-brand-secondary text-brand-bg' : 'bg-brand-secondary/5 text-brand-secondary/40 hover:bg-brand-secondary/10'}`}
             >
               {t.shop?.manageProducts || 'Gestión Productos'}
             </button>
@@ -329,7 +329,7 @@ export default function Shop({ user }: { user: any }) {
                      {!isAvailable(product) && (
                         <div className="absolute inset-0 bg-brand-secondary/60 backdrop-blur-[2px] flex items-center justify-center">
                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white bg-brand-secondary px-4 py-2 border border-white/20 shadow-xl">
-                              {t.shop.outOfPeriod}
+                              Fora de Termini
                            </span>
                         </div>
                      )}
@@ -338,7 +338,7 @@ export default function Shop({ user }: { user: any }) {
                      </div>
                      {product.stock !== null && (
                         <div className="absolute bottom-4 left-4 px-3 py-1 bg-brand-primary text-brand-bg text-[8px] font-bold uppercase tracking-widest">
-                           {product.stock} {t.shop.available}
+                           {product.stock} disponibles
                         </div>
                      )}
                   </div>
@@ -363,15 +363,15 @@ export default function Shop({ user }: { user: any }) {
                             comment: '',
                             selectedExtras: []
                           })}
-                          className="w-full py-4 bg-brand-secondary text-white text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-brand-primary transition-colors mt-auto"
+                          className="w-full py-4 bg-brand-secondary text-brand-bg text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-brand-primary transition-colors mt-auto"
                         >
                            <Plus size={16} />
-                           {product.sizes && product.sizes.length > 0 || (product.extras && product.extras.length > 0) || (product.images && product.images.length > 0) ? t.shop.configure : t.shop.addToCart}
+                           {(product.sizes && product.sizes.length > 0) || (product.extras && product.extras.length > 0) || (product.images && product.images.length > 0) ? (t.shop?.configure || 'Configurar') : (t.shop?.addToCart || 'Afegir al Carret')}
                         </button>
                     ) : (
                       <div className="w-full py-4 bg-brand-secondary/5 text-brand-secondary/20 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-3">
                          <XCircle size={16} />
-                         {t.shop.notAvailable}
+                         No disponible
                       </div>
                     )}
                   </div>
@@ -386,7 +386,7 @@ export default function Shop({ user }: { user: any }) {
                   <div key={order.id} className="bg-brand-bg border border-brand-secondary/10 p-8">
                      <div className="flex items-center justify-between mb-8">
                         <div>
-                           <p className="text-[10px] font-black uppercase tracking-widest text-brand-secondary/40 italic leading-none mb-2">{t.shop.order} #{order.id}</p>
+                           <p className="text-[10px] font-black uppercase tracking-widest text-brand-secondary/40 italic leading-none mb-2">Comanda #{order.id}</p>
                            <p className="text-xs font-mono text-brand-secondary/60">{new Date(order.created_at).toLocaleDateString()}</p>
                         </div>
                         <div className={`px-4 py-2 border text-[10px] font-black uppercase tracking-widest ${
@@ -422,7 +422,7 @@ export default function Shop({ user }: { user: any }) {
                      </div>
                      
                      <div className="flex justify-end text-xl font-serif">
-                        <span className="italic mr-4">{t.shop.total}:</span>
+                        <span className="italic mr-4">Total:</span>
                         <span className="font-bold underline decoration-brand-primary decoration-2 underline-offset-4">{order.total_amount.toFixed(2)}€</span>
                      </div>
                   </div>
@@ -453,7 +453,7 @@ export default function Shop({ user }: { user: any }) {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                       <button onClick={() => setEditProduct(product)} className="p-3 border border-brand-secondary/10 hover:bg-brand-secondary hover:text-white transition-all">
+                       <button onClick={() => setEditProduct(product)} className="p-3 border border-brand-secondary/10 hover:bg-brand-secondary hover:text-brand-bg transition-all">
                           <Settings2 size={16} />
                        </button>
                        <button onClick={() => handleDeleteProduct(product.id)} className="p-3 border border-brand-secondary/10 hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-all text-rose-500">
@@ -476,7 +476,7 @@ export default function Shop({ user }: { user: any }) {
                             <ShoppingCart size={20} />
                          </div>
                          <div>
-                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-primary italic leading-none mb-2">{t.shop.order} #{order.id}</p>
+                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-primary italic leading-none mb-2">Comanda #{order.id}</p>
                             <p className="font-serif italic text-2xl leading-none text-brand-secondary">{order.user_name}</p>
                          </div>
                       </div>
@@ -501,18 +501,18 @@ export default function Shop({ user }: { user: any }) {
                                </div>
                             )}
                             {item.comment && (
-                               <p className="text-[10px] font-serif italic text-brand-secondary/40 mt-1">{t.shop.note}: {item.comment}</p>
+                               <p className="text-[10px] font-serif italic text-brand-secondary/40 mt-1">Nota: {item.comment}</p>
                             )}
                           </div>
                        ))}
                        {order.notes && (
                           <div className="mt-6 p-4 bg-brand-primary/5 border border-brand-primary/10 italic text-[11px] text-brand-secondary">
-                             <p className="font-black uppercase text-[8px] tracking-widest text-brand-primary mb-2">{t.shop.generalComment}:</p>
+                             <p className="font-black uppercase text-[8px] tracking-widest text-brand-primary mb-2">Comentari General:</p>
                              {order.notes}
                           </div>
                        )}
                        <div className="pt-4 border-t border-brand-secondary/10 flex justify-between items-end font-serif">
-                         <span className="text-xl italic">{t.shop.totalReceived}:</span>
+                         <span className="text-xl italic">Total Rebut:</span>
                          <span className="text-3xl font-bold underline decoration-brand-primary decoration-4 underline-offset-8">{order.total_amount.toFixed(2)}€</span>
                       </div>
                    </div>
@@ -538,7 +538,7 @@ export default function Shop({ user }: { user: any }) {
               {adminOrders.length === 0 && (
                 <div className="h-64 border-2 border-dashed border-brand-secondary/10 flex flex-col items-center justify-center gap-4 text-brand-secondary/20 italic">
                    <Clock size={48} />
-                   <p className="text-sm">{t.shop.noPendingOrders}</p>
+                   <p className="text-sm">No hi ha comandes pendents</p>
                 </div>
               )}
             </div>
@@ -781,7 +781,7 @@ export default function Shop({ user }: { user: any }) {
                                setNewSize('');
                              }
                            }}
-                           className="px-6 py-2 bg-brand-secondary text-white text-[10px] font-black uppercase tracking-widest"
+                           className="px-6 py-2 bg-brand-secondary text-brand-bg text-[10px] font-black uppercase tracking-widest"
                          >
                             Afegir
                          </button>
@@ -844,7 +844,7 @@ export default function Shop({ user }: { user: any }) {
                                setNewExtra({ name: '', price: 0, requiresDescription: false });
                              }
                            }}
-                           className="px-6 h-[41px] self-end bg-brand-secondary text-white text-[10px] font-black uppercase tracking-widest"
+                           className="px-6 h-[41px] self-end bg-brand-secondary text-brand-bg text-[10px] font-black uppercase tracking-widest"
                          >
                             Afegir
                          </button>

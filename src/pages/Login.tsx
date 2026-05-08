@@ -86,8 +86,8 @@ export default function Login({ onLogin, falla }: Props) {
             <ChevronLeft size={16} /> {t.login.backToLogin}
           </button>
 
-          <div className="flex flex-col items-center gap-4 py-4 border-y border-brand-secondary/5">
-             {falla?.logo && <img src={falla.logo} alt="Logo" className="w-20 h-20 object-contain logo-profiled" />}
+          <div className="flex flex-col items-center gap-2 py-4 border-y border-brand-secondary/5">
+             {falla?.logo && <img src={falla.logo} alt="Logo" className="w-32 h-32 object-contain logo-profiled" />}
              <h1 className="font-serif italic text-2xl leading-none text-center">{falla?.name || 'Falla'}</h1>
           </div>
 
@@ -186,7 +186,7 @@ export default function Login({ onLogin, falla }: Props) {
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-brand-bg text-brand-secondary">
       {/* Visual Section */}
-      <div className="hidden lg:flex relative bg-brand-secondary text-brand-bg p-20 flex-col justify-between overflow-hidden transition-colors">
+      <div className="hidden lg:flex relative bg-brand-secondary text-brand-bg lg:p-6 xl:p-10 flex-col justify-between overflow-hidden transition-colors h-screen">
         {falla?.login_bg && (
           <div className="absolute inset-0 z-0">
              {falla.login_bg_type === 'video' ? (
@@ -212,12 +212,12 @@ export default function Login({ onLogin, falla }: Props) {
           animate={{ opacity: 1, y: 0 }}
           className="relative z-10"
         >
-          <div className="flex flex-col items-start gap-8 mb-24">
-            {falla?.logo && <img src={falla.logo} alt="Logo" className="w-48 h-48 object-contain logo-profiled hover:scale-105 transition-transform duration-700" />}
-            <h1 className="font-serif italic text-6xl leading-none tracking-tighter whitespace-nowrap border-t border-brand-bg/10 pt-8 w-full">{falla?.name || 'Falla'}</h1>
+          <div className="flex flex-col items-start gap-4 lg:mb-4 xl:mb-8">
+            {falla?.logo && <img src={falla.logo} alt="Logo" className="w-40 h-40 xl:w-56 xl:h-56 object-contain logo-profiled hover:scale-105 transition-transform duration-700" />}
+            <h1 className="font-serif italic lg:text-3xl xl:text-4xl leading-none tracking-tighter whitespace-nowrap border-t border-brand-bg/10 pt-4 w-full">{falla?.name || 'Falla'}</h1>
           </div>
           
-          <h2 className="text-[120px] font-serif italic leading-[0.82] mb-12 tracking-tighter">
+          <h2 className="lg:text-[40px] xl:text-[80px] font-serif italic leading-[0.82] lg:mb-4 xl:mb-8 tracking-tighter">
             {t.login.weAreFire} <br /> <span className="text-brand-primary">{t.login.fire}</span>
           </h2>
           <p className="opacity-40 text-[10px] uppercase tracking-[0.4em] font-bold max-w-sm">
@@ -225,7 +225,7 @@ export default function Login({ onLogin, falla }: Props) {
           </p>
         </motion.div>
 
-        <div className="relative z-10 grid grid-cols-2 gap-8 border-t border-brand-bg/10 pt-12">
+        <div className="relative z-10 grid grid-cols-2 gap-8 border-t border-brand-bg/10 lg:pt-6 xl:pt-8">
           <div>
             <p className="opacity-30 text-[10px] uppercase tracking-widest mb-2 font-bold italic">{t.login.currentExercise}</p>
             <p className="font-serif italic text-xl">
@@ -242,44 +242,44 @@ export default function Login({ onLogin, falla }: Props) {
         <div className="absolute inset-0 bg-gradient-to-tr from-brand-secondary via-transparent to-brand-primary/10" />
       </div>
 
-      <div className="grid place-items-center p-8 md:p-12 overflow-y-auto">
+      <div className="grid place-items-center p-4 lg:p-6 lg:overflow-hidden overflow-y-auto h-screen">
         <motion.div 
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="max-w-md w-full my-auto"
+          className="max-w-md w-full my-auto lg:py-4 xl:py-8"
         >
-          <div className="mb-20">
-            <div className="lg:hidden flex flex-col items-center gap-6 mb-16">
-               {falla?.logo && <img src={falla.logo} alt="Logo" className="w-32 h-32 object-contain logo-profiled" />}
-               <h1 className="font-serif italic text-4xl leading-none text-center border-t border-brand-secondary/5 pt-6 w-full">{falla?.name || 'Falla'}</h1>
+          <div className="mb-6 lg:mb-4 xl:mb-8 text-center lg:text-left">
+            <div className="lg:hidden flex flex-col items-center gap-2 mb-6">
+               {falla?.logo && <img src={falla.logo} alt="Logo" className="w-40 h-40 object-contain logo-profiled" />}
+               <h1 className="font-serif italic text-3xl leading-none text-center border-t border-brand-secondary/5 pt-2 w-full">{falla?.name || 'Falla'}</h1>
             </div>
-            <h3 className="text-6xl font-serif italic mb-4 leading-none text-brand-secondary">{t.login.title}</h3>
-            <p className="text-brand-secondary/50 text-sm">{t.login.subtitle}</p>
+            <h3 className="text-3xl lg:text-2xl xl:text-4xl font-serif italic mb-2 leading-none text-brand-secondary">{t.login.title}</h3>
+            <p className="text-brand-secondary/50 text-xs">{t.login.subtitle}</p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-8">
+          <form onSubmit={handleLogin} className="space-y-4 lg:space-y-4 xl:space-y-6">
             {success && <p className="p-4 bg-emerald-500/10 text-emerald-500 text-[10px] font-bold uppercase tracking-widest border border-emerald-500/20">{success}</p>}
             
-            <div className="space-y-2 group">
-              <label className="text-[10px] font-bold text-brand-secondary/40 uppercase tracking-[0.2em] group-focus-within:text-brand-primary transition-colors">{t.login.username}</label>
+            <div className="space-y-1 group">
+              <label className="text-[9px] font-bold text-brand-secondary/40 uppercase tracking-[0.2em] group-focus-within:text-brand-primary transition-colors">{t.login.username}</label>
               <input
                 type="text"
                 required
                 autoFocus
-                className="w-full px-0 py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all text-xl font-serif italic"
+                className="w-full px-0 py-2 xl:py-3 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all text-lg font-serif italic"
                 placeholder="Ex. presidente"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
             </div>
 
-            <div className="space-y-2 group">
-              <label className="text-[10px] font-bold text-brand-secondary/40 uppercase tracking-[0.2em] group-focus-within:text-brand-primary transition-colors">{t.login.password}</label>
+            <div className="space-y-1 group">
+              <label className="text-[9px] font-bold text-brand-secondary/40 uppercase tracking-[0.2em] group-focus-within:text-brand-primary transition-colors">{t.login.password}</label>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
                   required
-                  className="w-full pl-0 pr-10 py-4 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all text-xl font-serif italic"
+                  className="w-full pl-0 pr-10 py-2 xl:py-3 bg-transparent border-b border-brand-secondary/10 outline-none focus:border-brand-primary transition-all text-lg font-serif italic"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -302,7 +302,7 @@ export default function Login({ onLogin, falla }: Props) {
 
             <button
               disabled={loading}
-              className="w-full h-16 bg-brand-secondary text-brand-bg rounded-none font-bold uppercase tracking-widest text-[11px] flex items-center justify-center gap-4 hover:bg-brand-primary hover:text-white transition-all disabled:opacity-50"
+              className="w-full h-16 bg-brand-secondary text-brand-bg rounded-none font-bold uppercase tracking-widest text-[11px] flex items-center justify-center gap-4 hover:bg-brand-primary hover:text-brand-bg transition-all disabled:opacity-50"
             >
               {loading ? t.login.authenticating : (
                 <>
@@ -313,27 +313,13 @@ export default function Login({ onLogin, falla }: Props) {
             </button>
           </form>
 
-          <div className="mt-12 flex justify-center">
+          <div className="mt-4 lg:mt-4 xl:mt-6 flex justify-center">
              <button 
                onClick={() => setIsRegister(true)}
                className="text-[10px] uppercase font-bold tracking-[0.3em] text-brand-secondary/30 hover:text-brand-primary transition-colors"
              >
                 {t.login.noAccount} <span className="text-brand-secondary font-black">{t.login.registerHere}</span>
              </button>
-          </div>
-
-          <div className="mt-12 p-8 border border-brand-secondary/10 bg-brand-secondary/5">
-             <p className="text-[10px] uppercase font-bold text-brand-secondary/30 tracking-[0.3em] mb-4">{t.login.testCredentials}</p>
-             <div className="grid grid-cols-2 gap-4">
-                <div>
-                   <p className="text-[10px] font-bold text-brand-secondary/60 uppercase mb-1">Admin</p>
-                   <p className="text-sm font-serif italic">admin / 1234</p>
-                </div>
-                <div>
-                   <p className="text-[10px] font-bold text-brand-secondary/60 uppercase mb-1">Faller</p>
-                   <p className="text-sm font-serif italic">user / 1234</p>
-                </div>
-             </div>
           </div>
         </motion.div>
       </div>

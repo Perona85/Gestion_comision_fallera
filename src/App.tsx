@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { api } from './api';
 import { User, FallaInfo } from './types';
 import Login from './pages/Login';
@@ -27,7 +27,15 @@ export default function App() {
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   const [pendingUsersCount, setPendingUsersCount] = useState(0);
   const [hasPendingFinance, setHasPendingFinance] = useState(false);
+  const [hasNewEvents, setHasNewEvents] = useState(false);
+  const location = useLocation();
   const { t } = useLanguage();
+
+  useEffect(() => {
+    if (location.pathname === '/eventos') {
+      setHasNewEvents(false);
+    }
+  }, [location.pathname]);
 
   const fetchPendingCounts = async () => {
     if (!user) return;
@@ -101,6 +109,16 @@ export default function App() {
         console.error('Error fetching pending finance:', e);
       }
     }
+
+    // Fetch new events
+    try {
+      const events = await api.events.list();
+      const lastSeenId = Number(localStorage.getItem('lastSeenEventId')) || 0;
+      const newestId = events.reduce((max: number, e: any) => Math.max(max, e.id), 0);
+      setHasNewEvents(newestId > lastSeenId);
+    } catch (e) {
+      console.error('Error fetching events indicator:', e);
+    }
   };
 
   const fetchUser = async () => {
@@ -159,9 +177,8 @@ export default function App() {
   if (loading) return <div className="h-screen w-full flex items-center justify-center bg-brand-bg text-brand-secondary font-serif italic text-2xl">{t.common.loading}</div>;
 
   return (
-    <BrowserRouter>
-      {user ? (
-        <div className="flex h-screen overflow-hidden bg-brand-bg text-brand-secondary selection:bg-brand-primary/10 transition-colors duration-300">
+    user ? (
+      <div className="flex h-screen overflow-hidden bg-brand-bg text-brand-secondary selection:bg-brand-primary/10 transition-colors duration-300">
           <TopToolbar user={user} onLogout={handleLogout} />
           <Sidebar 
             user={user} 
@@ -171,6 +188,7 @@ export default function App() {
             hasPendingOrders={pendingOrdersCount > 0}
             hasPendingUsers={pendingUsersCount > 0}
             hasPendingFinance={hasPendingFinance}
+            hasNewEvents={hasNewEvents}
           />
           <div className="flex-1 flex flex-col h-screen overflow-hidden">
             {/* Security Banner */}
@@ -255,7 +273,6 @@ export default function App() {
             <Route path="*" element={<Navigate to="/login" />} />
           </Routes>
         </>
-      )}
-    </BrowserRouter>
+      )
   );
 }

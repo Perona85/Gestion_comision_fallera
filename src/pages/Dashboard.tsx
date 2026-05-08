@@ -252,7 +252,7 @@ export default function Dashboard({ user }: { user: User }) {
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="lg:col-span-8 flex flex-col"
+          className="lg:col-span-8 flex flex-col min-w-0"
         >
           <div className="flex justify-between items-center mb-8">
             <h3 className="text-xl font-serif italic tracking-tight">{t.dashboard.movements}</h3>
@@ -265,8 +265,8 @@ export default function Dashboard({ user }: { user: User }) {
                </div>
             </div>
           </div>
-          <div className="h-80 min-h-[320px] bg-brand-surface border border-brand-secondary/10 p-4">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+          <div className="relative h-80 min-h-[320px] bg-brand-surface border border-brand-secondary/10 p-4">
+            <ResponsiveContainer width="99%" height={320}>
               <BarChart data={[
                 { name: 'Total', ingresos: stats.totalIncome, gastos: stats.totalExpense }
               ]}>
@@ -296,11 +296,11 @@ export default function Dashboard({ user }: { user: User }) {
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="lg:col-span-4 flex flex-col pt-2"
+          className="lg:col-span-4 flex flex-col pt-2 min-w-0"
         >
           <h3 className="text-xl font-serif italic mb-8">{t.dashboard.distribution}</h3>
-          <div className="h-64 min-h-[256px] border border-brand-secondary/10 bg-brand-surface mb-6">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+          <div className="relative h-64 min-h-[256px] border border-brand-secondary/10 bg-brand-surface mb-6">
+            <ResponsiveContainer width="99%" height={256}>
               <PieChart>
                 <Pie
                   data={stats.categories}

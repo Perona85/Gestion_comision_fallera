@@ -220,7 +220,7 @@ export default function Representatives({ user }: RepresentativesProps) {
                   setNewRep({ ...newRep, exercise_year: selectedYear });
                   setShowAddModal(true);
                 }}
-                className="p-2 bg-brand-primary text-white hover:bg-brand-secondary transition-all shadow-lg ml-auto"
+                className="p-2 bg-brand-primary text-brand-bg hover:bg-brand-secondary transition-all shadow-lg ml-auto"
               >
                 <Plus size={20} />
               </button>
@@ -358,7 +358,7 @@ export default function Representatives({ user }: RepresentativesProps) {
                             </div>
                             <div className="text-left">
                               <p className="font-serif italic text-brand-secondary">{person.name}</p>
-                              <p className="text-[9px] uppercase tracking-widest font-black text-brand-secondary/30">{person.type === 'user' ? t.representatives.fallero : t.representatives.relative}</p>
+                              <p className="text-[9px] uppercase tracking-widest font-black text-brand-secondary/30">{person.type === 'user' ? 'Faller' : 'Familiar'}</p>
                             </div>
                           </button>
                         ))}
@@ -383,7 +383,7 @@ export default function Representatives({ user }: RepresentativesProps) {
                         value={newRep.title || ''}
                         onChange={e => setNewRep({...newRep, title: e.target.value})}
                         className="w-full px-4 py-3 bg-brand-secondary/5 border border-brand-secondary/10 group-focus-within:border-brand-primary/30 outline-none transition-all text-sm"
-                        placeholder={t.representatives.titlePlaceholder}
+                        placeholder="Ej: President, Fallera Major..."
                       />
                     </div>
                   </div>
@@ -398,7 +398,7 @@ export default function Representatives({ user }: RepresentativesProps) {
                     <button 
                       onClick={handleSaveRepresentative}
                       disabled={!newRep.name || !newRep.title}
-                      className="flex-1 py-4 bg-brand-primary text-white text-[10px] font-black uppercase tracking-widest hover:bg-brand-secondary transition-colors shadow-lg disabled:opacity-50"
+                      className="flex-1 py-4 bg-brand-primary text-brand-bg text-[10px] font-black uppercase tracking-widest hover:bg-brand-secondary transition-colors shadow-lg disabled:opacity-50"
                     >
                       {t.common.save}
                     </button>

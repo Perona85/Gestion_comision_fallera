@@ -26,6 +26,7 @@ interface SidebarProps {
   hasPendingOrders?: boolean;
   hasPendingUsers?: boolean;
   hasPendingFinance?: boolean;
+  hasNewEvents?: boolean;
 }
 
 export default function Sidebar({ 
@@ -35,7 +36,8 @@ export default function Sidebar({
   hasPendingFamily, 
   hasPendingOrders,
   hasPendingUsers,
-  hasPendingFinance 
+  hasPendingFinance,
+  hasNewEvents
 }: SidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useLanguage();
@@ -47,10 +49,9 @@ export default function Sidebar({
   const links = [
     { to: '/', icon: LayoutDashboard, label: t.sidebar?.dashboard || 'Panel', show: true },
     { to: '/representantes', icon: Award, label: t.sidebar?.representatives || 'Representantes', show: true },
-    { to: '/eventos', icon: Calendar, label: t.sidebar?.events || 'Eventos', show: true },
+    { to: '/eventos', icon: Calendar, label: t.sidebar?.events || 'Eventos', show: true, badge: hasNewEvents },
     { to: '/tienda', icon: ShoppingBag, label: t.shop?.title || 'Tienda', show: true, badge: hasPendingOrders && (isAdmin || canManageCharges) },
-    { to: '/perfil', icon: UserCircle, label: t.users?.profile || 'Perfil', show: true },
-    { to: '/censo', icon: ClipboardList, label: t.sidebar?.census || 'Censo', show: canViewCensus },
+    { to: '/censo', icon: ClipboardList, label: t.sidebar?.census || 'Censo', show: canViewCensus, badge: hasPendingFamily },
     { to: '/economia', icon: Wallet, label: t.sidebar?.finance || 'Economía', show: canVerifyQuotas || canManageCharges, badge: hasPendingFinance },
     { to: '/usuarios', icon: UsersIcon, label: t.sidebar?.users || 'Usuarios', show: canViewCensus, badge: hasPendingFamily || hasPendingUsers },
     { to: '/roles', icon: ShieldAlert, label: t.settings?.roles?.title || 'Roles', show: isAdmin },
@@ -58,7 +59,7 @@ export default function Sidebar({
     { to: '/ajustes', icon: Settings, label: t.sidebar?.settings || 'Ajustes', show: isAdmin },
   ].filter(l => l.show);
 
-  const hasAnyPending = hasPendingFamily || hasPendingOrders || hasPendingUsers || hasPendingFinance;
+  const hasAnyPending = hasPendingFamily || hasPendingOrders || hasPendingUsers || hasPendingFinance || hasNewEvents;
 
   return (
     <>
@@ -70,7 +71,7 @@ export default function Sidebar({
         <div className="relative">
           {isOpen ? <X size={20} /> : <Menu size={20} />}
           {!isOpen && hasAnyPending && (
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-brand-primary rounded-full border-2 border-brand-surface shadow-[0_0_8px_rgba(255,99,33,0.5)] animate-pulse" />
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-brand-surface shadow-[0_0_8px_rgba(244,63,94,0.5)] animate-pulse" />
           )}
         </div>
       </button>
@@ -118,7 +119,7 @@ export default function Sidebar({
                     {link.label}
                   </span>
                   {link.badge && (
-                    <span className="w-2 h-2 bg-brand-primary rounded-full shadow-[0_0_8px_rgba(255,99,33,0.5)] animate-pulse" />
+                    <span className="w-2 h-2 bg-rose-500 rounded-full shadow-[0_0_8px_rgba(244,63,94,0.5)] animate-pulse" />
                   )}
                 </>
               )}

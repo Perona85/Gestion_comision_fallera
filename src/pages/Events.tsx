@@ -17,7 +17,7 @@ import {
   Edit
 } from 'lucide-react';
 import { format, isWithinInterval, parseISO } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { es, ca, enUS } from 'date-fns/locale';
 import { api } from '../api';
 import type { User as UserType } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -50,7 +50,7 @@ interface Registration {
 }
 
 export default function Events({ user }: { user: UserType }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -197,8 +197,11 @@ export default function Events({ user }: { user: UserType }) {
       const data = await api.events.list();
       setEvents(data);
       
-      // Check if user is registered in any event
-      // This is simplified, usually you'd check this on the event list or a separate call
+      // Mark as seen
+      if (data.length > 0) {
+        const newestId = data.reduce((max: number, e: any) => Math.max(max, e.id), 0);
+        localStorage.setItem('lastSeenEventId', String(newestId));
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -347,12 +350,20 @@ export default function Events({ user }: { user: UserType }) {
     );
   };
 
-  const isRegistrationOpen = (event: Event) => {
+  const getRegistrationStatus = (event: Event) => {
     const now = new Date();
-    return isWithinInterval(now, {
-      start: parseISO(event.registration_start),
-      end: parseISO(event.registration_end)
-    });
+    const start = parseISO(event.registration_start);
+    const end = parseISO(event.registration_end);
+
+    if (now < start) return 'not_started';
+    if (now > end) return 'closed';
+    return 'open';
+  };
+
+  const getDateLocale = () => {
+    if (language === 'va') return ca;
+    if (language === 'en') return enUS;
+    return es;
   };
 
   const isAdmin = user.role_name === 'Administrador' || permissions?.can_manage_events;
@@ -367,7 +378,7 @@ export default function Events({ user }: { user: UserType }) {
         {isAdmin && (
           <button 
             onClick={() => setShowAddModal(true)}
-            className="group flex items-center gap-3 bg-brand-secondary text-white px-6 py-3 hover:bg-brand-primary transition-all shadow-xl hover:shadow-brand-primary/20"
+            className="group flex items-center gap-3 bg-brand-secondary text-brand-bg px-6 py-3 hover:bg-brand-primary transition-all shadow-xl hover:shadow-brand-primary/20"
           >
             <Plus size={18} />
             <span className="text-[10px] font-black uppercase tracking-widest">{t.events.createEvent}</span>
@@ -403,7 +414,7 @@ export default function Events({ user }: { user: UserType }) {
                 )}
                 <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 border border-brand-secondary/10">
                   <span className="text-[10px] font-black uppercase text-brand-secondary">
-                    {format(parseISO(event.event_date), 'dd MMM', { locale: es })}
+                    {format(parseISO(event.event_date), 'dd MMM', { locale: getDateLocale() })}
                   </span>
                 </div>
               </div>
@@ -426,9 +437,13 @@ export default function Events({ user }: { user: UserType }) {
                     </span>
                   </div>
                   <div className={`px-2 py-1 text-[8px] font-black uppercase tracking-widest ${
-                    isRegistrationOpen(event) ? 'bg-emerald-50 text-emerald-600' : 'bg-brand-secondary/5 text-brand-secondary/30'
+                    getRegistrationStatus(event) === 'open' ? 'bg-emerald-50 text-emerald-600' : 
+                    getRegistrationStatus(event) === 'not_started' ? 'bg-amber-50 text-amber-600' :
+                    'bg-brand-secondary/5 text-brand-secondary/30'
                   }`}>
-                    {isRegistrationOpen(event) ? t.events.open : t.events.closed}
+                    {getRegistrationStatus(event) === 'open' ? t.events.open : 
+                     getRegistrationStatus(event) === 'not_started' ? t.events.notStarted : 
+                     t.events.closed}
                   </div>
                 </div>
               </div>
@@ -474,7 +489,7 @@ export default function Events({ user }: { user: UserType }) {
                       <div className="flex items-center gap-2 text-brand-primary">
                         <Clock size={12} />
                         <span className="text-[10px] font-black uppercase tracking-[0.2em]">
-                          {format(parseISO(selectedEvent.event_date), "EEEE d 'de' MMMM", { locale: es })}
+                          {format(parseISO(selectedEvent.event_date), language === 'en' ? "EEEE, MMMM d" : "EEEE d 'de' MMMM", { locale: getDateLocale() })}
                         </span>
                       </div>
                       <h2 className="text-4xl font-serif italic text-brand-secondary">{selectedEvent.title}</h2>
@@ -527,7 +542,7 @@ export default function Events({ user }: { user: UserType }) {
                         {t.events.unregister}
                       </button>
                     </div>
-                  ) : isRegistrationOpen(selectedEvent) ? (
+                  ) : getRegistrationStatus(selectedEvent) === 'open' ? (
                     <div className="space-y-6">
                       <div className="space-y-4">
                         <h4 className="text-[10px] font-black uppercase tracking-widest text-brand-secondary/40 border-b border-brand-secondary/5 pb-2">{t.events.registrationSummary}</h4>
@@ -593,7 +608,7 @@ export default function Events({ user }: { user: UserType }) {
                       </div>
                       <button 
                         onClick={() => handleRegister(selectedEvent.id)}
-                        className="w-full bg-brand-secondary text-white py-4 font-black uppercase text-[10px] tracking-[0.3em] hover:bg-brand-primary transition-all shadow-xl hover:shadow-brand-primary/20"
+                        className="w-full bg-brand-secondary text-brand-bg py-4 font-black uppercase text-[10px] tracking-[0.3em] hover:bg-brand-primary transition-all shadow-xl hover:shadow-brand-primary/20"
                       >
                         {t.events.register}
                       </button>
@@ -601,7 +616,9 @@ export default function Events({ user }: { user: UserType }) {
                   ) : (
                     <div className="flex items-center gap-3 text-brand-secondary/30 bg-brand-secondary/5 p-4 italic text-xs font-serif">
                       <AlertCircle size={16} />
-                      {t.events.closedPeriod}
+                      {getRegistrationStatus(selectedEvent) === 'not_started' 
+                        ? t.events.notStarted 
+                        : t.events.closedPeriod}
                     </div>
                   )}
 
@@ -734,7 +751,7 @@ export default function Events({ user }: { user: UserType }) {
                 </div>
 
                 <div className="md:col-span-2 pt-6">
-                  <button type="submit" className="w-full bg-brand-secondary text-white py-4 font-black uppercase text-[10px] tracking-[0.3em] hover:bg-brand-primary transition-all shadow-xl">
+                  <button type="submit" className="w-full bg-brand-secondary text-brand-bg py-4 font-black uppercase text-[10px] tracking-[0.3em] hover:bg-brand-primary transition-all shadow-xl">
                     {editingId ? t.events.editEvent : t.events.createEvent}
                   </button>
                 </div>

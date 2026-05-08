@@ -526,7 +526,7 @@ async function startServer() {
   });
 
   app.get('/api/admin/pending-family', authenticate, checkCensusView, (req, res) => {
-    const users = db.prepare("SELECT id, full_name, family_members FROM users WHERE family_members LIKE '%\"status\":\"pending\"%'").all();
+    const users = db.prepare("SELECT id, full_name, avatar, family_members FROM users WHERE family_members LIKE '%\"status\":\"pending\"%'").all();
     const pending: any[] = [];
     
     users.forEach((u: any) => {
@@ -536,6 +536,7 @@ async function startServer() {
           pending.push({
             userId: u.id,
             userName: u.full_name,
+            userAvatar: u.avatar,
             member: m
           });
         }
@@ -2104,7 +2105,7 @@ async function startServer() {
     const childAgeLimit = falla.child_age_limit || 14;
     const exerciseStart = new Date(falla.exercise_start_date || '2025-03-20');
 
-    const users = db.prepare("SELECT id, full_name, birth_date, family_members, role_name, honorary_title FROM users WHERE status = 'active' AND username != 'admin'").all() as any[];
+    const users = db.prepare("SELECT id, full_name, birth_date, family_members, role_name, honorary_title, avatar FROM users WHERE status = 'active' AND username != 'admin'").all() as any[];
     
     const census = users.map(u => {
       const family = JSON.parse(u.family_members || '[]');
@@ -2126,6 +2127,7 @@ async function startServer() {
       return {
         userId: u.id,
         headName: u.full_name,
+        headAvatar: u.avatar,
         members: [
           {
             id: `user_${u.id}`,
@@ -2135,7 +2137,8 @@ async function startServer() {
             isAdult: userAge === null || userAge >= childAgeLimit,
             isRegistered: true,
             relationship: 'Titular',
-            honorary_title: u.honorary_title
+            honorary_title: u.honorary_title,
+            avatar: u.avatar
           },
           ...family.filter((m: any) => m.status === 'approved').map((m: any) => {
             const age = calculateAge(m.birth_date);
@@ -2147,7 +2150,8 @@ async function startServer() {
               isAdult: age === null || age >= childAgeLimit,
               isRegistered: !!m.linked_user_id,
               relationship: m.relationship,
-              honorary_title: m.honorary_title || null
+              honorary_title: m.honorary_title || null,
+              avatar: m.avatar || null
             };
           })
         ]

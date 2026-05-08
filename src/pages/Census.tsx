@@ -236,12 +236,12 @@ export default function Census({ user }: { user: User }) {
   };
 
   // Get unique members by ID to avoid double counting if a registered user is linked in another's family unit
-  const uniqueMembersMap = new Map<string, CensusMember>();
+  const uniqueMembersMap = new Map<string, CensusMember & { headAvatar?: string | null, headName?: string }>();
   census.forEach(f => {
     f.members.forEach(m => {
       // If already registered and we see them again, prefer the one that is registered (head of its own unit or linked)
       if (!uniqueMembersMap.has(m.id) || m.isRegistered) {
-        uniqueMembersMap.set(m.id, m);
+        uniqueMembersMap.set(m.id, { ...m, headAvatar: f.headAvatar, headName: f.headName });
       }
     });
   });
@@ -286,48 +286,50 @@ export default function Census({ user }: { user: User }) {
             </div>
           </div>
 
-          <nav className="space-y-2">
-            <p className="micro-label mb-4">{t.census.views}</p>
+          <nav className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+            <p className="micro-label mb-4 col-span-full">{t.census.views}</p>
             <button 
               onClick={() => setActiveTab('families')}
-              className={`w-full flex items-center justify-between p-4 rounded-lg transition-all ${activeTab === 'families' ? 'bg-brand-primary text-white shadow-xl shadow-brand-primary/20' : 'hover:bg-brand-secondary/5 text-brand-secondary/60'}`}
+              className={`w-full flex items-center justify-between p-4 rounded-lg transition-all ${activeTab === 'families' ? 'bg-brand-primary text-brand-bg shadow-xl shadow-brand-primary/20' : 'hover:bg-brand-secondary/5 text-brand-secondary/60'}`}
             >
               <div className="flex items-center gap-3">
                 <Home size={18} />
                 <span className="text-[10px] font-black uppercase tracking-widest text-inherit">{t.census.familyUnits}</span>
               </div>
-              <span className="text-[10px] opacity-60">{census.length}</span>
+              <span className="text-[10px] opacity-60 font-mono">{census.length}</span>
             </button>
             <button 
               onClick={() => setActiveTab('adults')}
-              className={`w-full flex items-center justify-between p-4 rounded-lg transition-all ${activeTab === 'adults' ? 'bg-brand-primary text-white shadow-xl shadow-brand-primary/20' : 'hover:bg-brand-secondary/5 text-brand-secondary/60'}`}
+              className={`w-full flex items-center justify-between p-4 rounded-lg transition-all ${activeTab === 'adults' ? 'bg-brand-primary text-brand-bg shadow-xl shadow-brand-primary/20' : 'hover:bg-brand-secondary/5 text-brand-secondary/60'}`}
             >
               <div className="flex items-center gap-3">
                 <UserIcon size={18} />
                 <span className="text-[10px] font-black uppercase tracking-widest text-inherit">{t.census.adultFalleros}</span>
               </div>
-              <span className="text-[10px] opacity-60">{allMembers.filter(m => m.isAdult).length}</span>
+              <span className="text-[10px] opacity-60 font-mono">{allMembers.filter(m => m.isAdult).length}</span>
             </button>
             <button 
               onClick={() => setActiveTab('children')}
-              className={`w-full flex items-center justify-between p-4 rounded-lg transition-all ${activeTab === 'children' ? 'bg-brand-primary text-white shadow-xl shadow-brand-primary/20' : 'hover:bg-brand-secondary/5 text-brand-secondary/60'}`}
+              className={`w-full flex items-center justify-between p-4 rounded-lg transition-all ${activeTab === 'children' ? 'bg-brand-primary text-brand-bg shadow-xl shadow-brand-primary/20' : 'hover:bg-brand-secondary/5 text-brand-secondary/60'}`}
             >
               <div className="flex items-center gap-3">
                 <Baby size={18} />
                 <span className="text-[10px] font-black uppercase tracking-widest text-inherit">{t.census.childFalleros}</span>
               </div>
-              <span className="text-[10px] opacity-60">{allMembers.filter(m => !m.isAdult).length}</span>
+              <span className="text-[10px] opacity-60 font-mono">{allMembers.filter(m => !m.isAdult).length}</span>
             </button>
             {(user.role_name === 'Administrador' || user.can_view_census === 1) && (
               <button 
                 onClick={() => setActiveTab('pending')}
-                className={`w-full flex items-center justify-between p-4 rounded-lg transition-all ${activeTab === 'pending' ? 'bg-brand-primary text-white shadow-xl shadow-brand-primary/20' : 'hover:bg-brand-secondary/5 text-brand-secondary/60'}`}
+                className={`w-full flex items-center justify-between p-4 rounded-lg transition-all ${activeTab === 'pending' ? 'bg-brand-primary text-brand-bg shadow-xl shadow-brand-primary/20' : 'hover:bg-brand-secondary/5 text-brand-secondary/60'}`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 sm:gap-3">
                   <Clock size={18} />
-                  <span className="text-[10px] font-black uppercase tracking-widest text-inherit">{t.census.pendingRequests}</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-inherit leading-tight">{t.census.pendingRequests}</span>
                 </div>
-                {pendingFamily.length > 0 && <span className="bg-brand-secondary text-brand-bg px-1.5 py-0.5 rounded text-[8px] font-black">{pendingFamily.length}</span>}
+                <span className="bg-brand-secondary text-brand-bg px-1.5 py-0.5 rounded text-[8px] font-black font-mono">
+                  {pendingFamily.length}
+                </span>
               </button>
             )}
           </nav>
@@ -344,26 +346,39 @@ export default function Census({ user }: { user: User }) {
                 exit={{ opacity: 0, y: -20 }}
                 className="grid md:grid-cols-2 gap-8"
               >
-                {filteredFamilies.map((fam) => (
-                  <div key={fam.userId} className="glass-card p-8 group">
+                {filteredFamilies.map((fam, idx) => (
+                  <div key={`${fam.userId || 'fam'}-${idx}`} className="glass-card p-8 group">
                     <div className="flex items-center justify-between mb-8 pb-4 border-b border-brand-secondary/5">
-                      <div>
-                        <p className="text-[8px] font-bold text-brand-primary uppercase tracking-[0.3em] mb-1">{t.census.familyUnits}</p>
-                        <h4 className="text-xl font-serif italic text-brand-secondary">{fam.headName}</h4>
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-full bg-brand-secondary/5 flex items-center justify-center overflow-hidden border border-brand-secondary/10">
+                          {fam.headAvatar ? (
+                            <img src={fam.headAvatar} alt={fam.headName} className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-xl font-serif italic text-brand-secondary/40 font-bold">
+                              {(fam.headName || '?').charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          <p className="text-[8px] font-bold text-brand-primary uppercase tracking-[0.3em] mb-1">{t.census.familyUnits}</p>
+                          <h4 className="text-xl font-serif italic text-brand-secondary">{fam.headName}</h4>
+                        </div>
                       </div>
                       <Home className="text-brand-secondary/10 group-hover:text-brand-primary/20 transition-colors" size={24} />
                     </div>
                     
                     <div className="space-y-4">
-                      {fam.members.map((member) => (
-                        <div key={member.id} className="flex items-center justify-between">
+                      {fam.members.map((member, idx) => (
+                        <div key={`${member.id || 'mem'}-${idx}`} className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <div className="relative">
                                <div className="w-8 h-8 rounded-full bg-brand-secondary/5 flex items-center justify-center overflow-hidden border border-brand-secondary/10">
                                   {member.avatar ? (
                                     <img src={member.avatar} alt={member.name} className="w-full h-full object-cover" />
                                   ) : (
-                                    <UserIcon size={12} className="text-brand-secondary/20" />
+                                    <span className="text-[10px] font-serif italic text-brand-secondary/40 font-bold">
+                                       {(member.name || '?').charAt(0).toUpperCase()}
+                                     </span>
                                   )}
                                </div>
                                <div className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-brand-bg ${member.isRegistered ? 'bg-brand-primary' : 'bg-brand-secondary/20'}`} />
@@ -372,7 +387,7 @@ export default function Census({ user }: { user: User }) {
                               <div className="flex items-center gap-2">
                                 <p className={`text-sm ${member.isRegistered ? 'font-bold' : 'font-serif italic'} text-brand-secondary/80`}>{member.name}</p>
                                 {member.honorary_title && (
-                                  <span className="px-1.5 py-0.5 bg-brand-primary text-white text-[8px] font-black uppercase tracking-widest leading-none">
+                                  <span className="px-1.5 py-0.5 bg-brand-primary text-brand-bg text-[8px] font-black uppercase tracking-widest leading-none">
                                     {member.honorary_title}
                                   </span>
                                 )}
@@ -408,71 +423,75 @@ export default function Census({ user }: { user: User }) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
-                className="glass-card overflow-hidden"
+                className="grid md:grid-cols-2 gap-8"
               >
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="border-b border-brand-secondary/10">
-                      <th className="px-8 py-5 micro-label">{t.users.table.member}</th>
-                      <th className="px-8 py-5 micro-label">Foto</th>
-                      <th className="px-8 py-5 micro-label">{t.census.familyMember}</th>
-                      <th className="px-8 py-5 micro-label text-right">{t.common.actions}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pendingFamily.length === 0 ? (
-                      <tr>
-                        <td colSpan={3} className="px-8 py-12 text-center text-brand-secondary/30 italic font-serif">
-                          No hay solicitudes pendientes.
-                        </td>
-                      </tr>
-                    ) : (
-                      pendingFamily.map((req) => (
-                        <tr key={req.member.id} className="border-b border-brand-secondary/5 hover:bg-brand-secondary/[0.02] transition-colors">
-                          <td className="px-8 py-6">
-                             <p className="font-serif italic text-lg text-brand-secondary">{req.userName}</p>
-                             <p className="text-[9px] font-bold text-brand-primary uppercase mt-1 tracking-widest">{t.census.registeredUser}</p>
-                           </td>
-                           <td className="px-8 py-6">
-                             <div className="w-12 h-12 bg-brand-secondary/5 border border-brand-secondary/10 flex items-center justify-center overflow-hidden">
-                               {req.member.avatar ? (
-                                 <img src={req.member.avatar} alt={req.member.name} className="w-full h-full object-cover" />
-                               ) : (
-                                 <UserIcon size={18} className="text-brand-secondary/20" />
-                               )}
-                             </div>
-                           </td>
-                           <td className="px-8 py-6">
-                             <p className="font-serif italic text-lg text-brand-secondary">{req.member.name}</p>
-                            <div className="flex items-center gap-3 text-[9px] font-bold text-brand-secondary/40 uppercase tracking-widest mt-1">
+                {pendingFamily.length === 0 ? (
+                  <div className="md:col-span-2 glass-card p-12 text-center text-brand-secondary/30 italic font-serif">
+                    No hay solicitudes pendientes.
+                  </div>
+                ) : (
+                  pendingFamily.map((req, idx) => (
+                    <div key={`${req.userId || 'u'}-${req.member.id || 'm'}-${idx}`} className="glass-card p-8 group">
+                      <div className="flex items-center justify-between mb-8 pb-4 border-b border-brand-secondary/5">
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-full bg-brand-secondary/5 flex items-center justify-center overflow-hidden border border-brand-secondary/10">
+                            {req.userAvatar ? (
+                              <img src={req.userAvatar} alt={req.userName} className="w-full h-full object-cover" />
+                            ) : (
+                              <span className="text-lg font-serif italic text-brand-secondary/40 font-bold">
+                                {(req.userName || '?').charAt(0).toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-[8px] font-bold text-brand-primary uppercase tracking-[0.3em] mb-1">{t.census.pendingRequests}</p>
+                            <h4 className="text-xl font-serif italic text-brand-secondary line-clamp-1">{req.userName}</h4>
+                          </div>
+                        </div>
+                        <Clock className="text-brand-secondary/10 group-hover:text-brand-primary/20 transition-colors" size={24} />
+                      </div>
+
+                      <div className="space-y-6">
+                        <div className="flex items-center gap-4">
+                          <div className="w-14 h-14 bg-brand-secondary/5 border border-brand-secondary/10 flex items-center justify-center overflow-hidden flex-shrink-0">
+                            {req.member.avatar ? (
+                              <img src={req.member.avatar} alt={req.member.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <span className="text-xl font-serif italic text-brand-secondary/40">
+                                {(req.member.name || '?').charAt(0).toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+                          <div>
+                            <p className="font-serif italic text-xl text-brand-secondary">{req.member.name}</p>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-bold text-brand-secondary/40 uppercase tracking-widest mt-1">
                               <span>{req.member.relationship === 'child' ? t.users.child : t.users.spouse}</span>
-                              <span className="w-1 h-1 bg-brand-secondary/10 rounded-full" />
-                              <span>{new Date(req.member.birth_date).toLocaleDateString()}</span>
+                              <span className="w-1 h-1 bg-brand-secondary/20 rounded-full hidden sm:block" />
+                              <span className="font-mono">{new Date(req.member.birth_date).toLocaleDateString()}</span>
                             </div>
-                          </td>
-                          <td className="px-8 py-6">
-                            <div className="flex items-center justify-end gap-3">
-                              <button 
-                                onClick={() => handleVerifyFamily(req.userId, req.member.id, 'approved')}
-                                className="flex items-center gap-2 px-4 py-2 bg-emerald-500 text-white text-[9px] font-black uppercase tracking-widest hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-500/20"
-                              >
-                                <CheckCircle size={14} />
-                                {t.census.approve}
-                              </button>
-                              <button 
-                                onClick={() => setRejectionModal({ userId: req.userId, memberId: req.member.id })}
-                                className="flex items-center gap-2 px-4 py-2 bg-rose-500 text-white text-[9px] font-black uppercase tracking-widest hover:bg-rose-600 transition-all shadow-lg shadow-rose-500/20"
-                              >
-                                <XCircle size={14} />
-                                {t.census.reject}
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <button 
+                            onClick={() => handleVerifyFamily(req.userId, req.member.id, 'approved')}
+                            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-emerald-500 text-white text-[9px] font-black uppercase tracking-widest hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-500/10"
+                          >
+                            <CheckCircle size={14} />
+                            {t.census.approve}
+                          </button>
+                          <button 
+                            onClick={() => setRejectionModal({ userId: req.userId, memberId: req.member.id })}
+                            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-rose-500 text-white text-[9px] font-black uppercase tracking-widest hover:bg-rose-600 transition-all shadow-lg shadow-rose-500/10"
+                          >
+                            <XCircle size={14} />
+                            {t.census.reject}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
               </motion.div>
             ) : (
               <motion.div 
@@ -480,71 +499,77 @@ export default function Census({ user }: { user: User }) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
-                className="glass-card overflow-hidden"
+                className="grid md:grid-cols-2 gap-8"
               >
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="border-b border-brand-secondary/10">
-                      <th className="px-8 py-5 micro-label">{t.users.table.member}</th>
-                      <th className="px-8 py-5 micro-label">{t.users.relationship}</th>
-                      <th className="px-8 py-5 micro-label">{t.census.age}</th>
-                      <th className="px-8 py-5 micro-label">{t.census.type}</th>
-                      <th className="px-8 py-5 micro-label text-right">{t.users.table.status}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                      {(activeTab === 'adults' ? adults : children).map((m) => (
-                        <tr key={m.id} className="border-b border-brand-secondary/5 hover:bg-brand-secondary/[0.02] transition-colors group px-8">
-                          <td className="px-8 py-6">
-                            <div className="flex items-center gap-4">
-                              <div className="w-10 h-10 rounded-full bg-brand-secondary/5 flex items-center justify-center overflow-hidden border border-brand-secondary/10 flex-shrink-0">
-                                {m.avatar ? (
-                                  <img src={m.avatar} alt={m.name} className="w-full h-full object-cover" />
-                                ) : (
-                                  <UserIcon size={16} className="text-brand-secondary/20" />
-                                )}
-                              </div>
-                              <div>
-                                <div className="flex items-center gap-3">
-                                  <p className="font-serif italic text-lg text-brand-secondary">{m.name}</p>
-                                  {m.honorary_title && (
-                                    <span className="px-2 py-1 bg-brand-primary text-white text-[9px] font-black uppercase tracking-widest leading-none">
-                                      {m.honorary_title}
-                                    </span>
-                                  )}
-                                </div>
-                                {m.birth_date && <p className="text-[9px] font-mono text-brand-secondary/40 mt-1">{new Date(m.birth_date).toLocaleDateString()}</p>}
-                              </div>
+                {(activeTab === 'adults' ? adults : children).map((m, idx) => (
+                  <div key={`${m.id || 'member'}-${idx}`} className="glass-card p-8 group">
+                    <div className="flex items-center justify-between mb-8 pb-4 border-b border-brand-secondary/5">
+                      <div className="flex-1 min-w-0">
+                         <p className={`text-[8px] font-black uppercase tracking-[0.2em] mb-1 ${m.isAdult ? 'text-indigo-500' : 'text-emerald-500'}`}>
+                            {m.isAdult ? t.census.adult : t.census.child}
+                         </p>
+                         <div className="flex flex-col items-start gap-1">
+                            <h4 className="text-xl font-serif italic text-brand-secondary truncate w-full">{m.name}</h4>
+                            <div className="flex flex-wrap gap-x-3 gap-y-1 items-center">
+                              {m.honorary_title && (
+                                <span className="px-1.5 py-0.5 bg-brand-primary text-white text-[8px] font-black uppercase tracking-widest leading-none">
+                                  {m.honorary_title}
+                                </span>
+                              )}
+                              <span className={`text-[8px] font-black uppercase tracking-widest flex items-center gap-1 ${m.isRegistered ? 'text-brand-primary' : 'text-brand-secondary/20'}`}>
+                                {m.isRegistered && <CheckCircle size={10} />}
+                                {m.isRegistered ? t.census.registeredUser : t.census.familyMember}
+                              </span>
                             </div>
-                          </td>
-                        <td className="px-8 py-6">
-                          <span className="text-[10px] font-bold text-brand-secondary/40 uppercase tracking-widest">{m.relationship}</span>
-                        </td>
-                        <td className="px-8 py-6">
-                           <span className="font-mono text-sm text-brand-secondary/60">{m.age !== null ? `${m.age}` : '-'}</span>
-                        </td>
-                        <td className="px-8 py-6">
-                           <span className={`text-[8px] font-black uppercase tracking-[0.2em] px-2 py-1 rounded ${m.isAdult ? 'bg-indigo-500/10 text-indigo-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
-                              {m.isAdult ? t.census.adult : t.census.child}
-                           </span>
-                        </td>
-                        <td className="px-8 py-6 text-right flex items-center justify-end gap-4">
-                           <span className={`text-[8px] font-black uppercase tracking-widest ${m.isRegistered ? 'text-brand-primary' : 'text-brand-secondary/20'}`}>
-                              {m.isRegistered ? t.census.registeredUser : t.census.familyMember}
-                           </span>
-                           {(user.role_name === 'Administrador' || user.can_verify_quotas === 1 || user.can_manage_charges === 1) && m.isRegistered && (
-                             <button 
-                               onClick={() => fetchPayments(m)}
-                               className="p-2 text-brand-secondary/20 hover:text-brand-primary transition-colors"
-                             >
-                               <CreditCard size={14} />
-                             </button>
-                           )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                         </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-6">
+                      <div className="flex items-center gap-4">
+                        <div className="relative flex-shrink-0">
+                          <div className="w-12 h-12 rounded-full bg-brand-secondary/5 flex items-center justify-center overflow-hidden border border-brand-secondary/10">
+                            {m.avatar ? (
+                              <img src={m.avatar} alt={m.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <span className="text-lg font-serif italic text-brand-secondary/40">
+                                {(m.name || '?').charAt(0).toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+                          {(m as any).headAvatar && (m as any).headAvatar !== m.avatar && (
+                            <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-2 border-brand-surface bg-brand-bg overflow-hidden shadow-sm" title={`Titular: ${(m as any).headName}`}>
+                              <img src={(m as any).headAvatar} alt="" className="w-full h-full object-cover shadow-inner" />
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-bold text-brand-secondary/40 uppercase tracking-widest">{m.relationship}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <p className="text-[10px] font-mono text-brand-secondary/60">
+                              {m.age !== null ? `${m.age} ${t.census.years}` : '-'}
+                            </p>
+                            {m.birth_date && (
+                              <>
+                                <span className="w-1 h-1 bg-brand-secondary/10 rounded-full" />
+                                <span className="text-[9px] font-mono text-brand-secondary/30">{new Date(m.birth_date).toLocaleDateString()}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {(user.role_name === 'Administrador' || user.can_verify_quotas === 1 || user.can_manage_charges === 1) && m.isRegistered && (
+                        <button 
+                          onClick={() => fetchPayments(m)}
+                          className="w-10 h-10 flex items-center justify-center rounded-sm bg-brand-primary/5 text-brand-primary hover:bg-brand-primary hover:text-brand-bg transition-all shadow-sm"
+                        >
+                          <CreditCard size={16} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </motion.div>
             )}
           </AnimatePresence>
@@ -640,7 +665,7 @@ export default function Census({ user }: { user: User }) {
                              <p>¿Estás seguro de que deseas eliminar los siguientes {selectedItems.length} elementos?</p>
                              <div className="max-h-40 overflow-y-auto border border-brand-secondary/10 bg-brand-primary/5 p-4 space-y-2">
                                {selectedItems.map((item, idx) => (
-                                 <div key={idx} className="flex justify-between text-[10px] uppercase font-bold tracking-widest leading-none">
+                                 <div key={`${item.origin}-${item.id}-${idx}`} className="flex justify-between text-[10px] uppercase font-bold tracking-widest leading-none">
                                    <span className="text-brand-secondary/60">{item.description || item.category_name}</span>
                                    <span className="text-brand-primary font-bold">{item.amount.toLocaleString()}€</span>
                                  </div>
@@ -716,8 +741,8 @@ export default function Census({ user }: { user: User }) {
                            </td>
                          </tr>
                        ) : (
-                         selectedUserPayments.payments.map((p: any) => (
-                           <tr key={`${p.origin}-${p.id}`} className={`group hover:bg-brand-secondary/5 transition-all ${selectedPaymentIds.includes(`${p.origin}-${p.id}`) ? 'bg-brand-primary/5' : ''}`}>
+                         selectedUserPayments.payments.map((p: any, idx: number) => (
+                           <tr key={`${p.origin}-${p.id}-${idx}`} className={`group hover:bg-brand-secondary/5 transition-all ${selectedPaymentIds.includes(`${p.origin}-${p.id}`) ? 'bg-brand-primary/5' : ''}`}>
                              <td className="py-4 px-2">
                                {p.status === 'pending' && (
                                  <input 
@@ -748,7 +773,7 @@ export default function Census({ user }: { user: User }) {
                                     return (
                                       <div className="flex flex-wrap gap-1 mt-1">
                                         {meta.beneficiaries.map((b: any, idx: number) => (
-                                          <span key={idx} className="text-[7px] bg-brand-primary/5 text-brand-primary/60 px-1 py-0.5 border border-brand-primary/10">
+                                          <span key={`${b.name}-${idx}`} className="text-[7px] bg-brand-primary/5 text-brand-primary/60 px-1 py-0.5 border border-brand-primary/10">
                                             {b.name}
                                           </span>
                                         ))}
@@ -779,7 +804,7 @@ export default function Census({ user }: { user: User }) {
                                    <div className="flex gap-2">
                                      <button 
                                        onClick={() => handleVerifyQuota(selectedUserPayments.id, p.year, p.month, p.amount, selectedUserPayments.name)}
-                                       className="px-2 py-1 bg-brand-primary text-white text-[8px] font-black uppercase tracking-widest hover:bg-brand-primary/80 transition-all font-bold"
+                                       className="px-2 py-1 bg-brand-primary text-brand-bg text-[8px] font-black uppercase tracking-widest hover:bg-brand-primary/80 transition-all font-bold"
                                      >
                                        Verificar
                                      </button>
@@ -808,7 +833,7 @@ export default function Census({ user }: { user: User }) {
                                        <div className="flex gap-2">
                                          <button 
                                            onClick={() => handleApproveCharge(p.id)}
-                                           className="px-2 py-1 bg-brand-primary text-white text-[8px] font-black uppercase tracking-widest hover:bg-brand-primary/80 transition-all font-bold shadow-sm"
+                                           className="px-2 py-1 bg-brand-primary text-brand-bg text-[8px] font-black uppercase tracking-widest hover:bg-brand-primary/80 transition-all font-bold shadow-sm"
                                          >
                                            Verificar
                                          </button>

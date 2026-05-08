@@ -603,7 +603,7 @@ export default function Profile({ user, falla, onUpdate }: Props) {
                             <div className="flex flex-wrap items-center gap-2 mb-1">
                               <p className="font-serif italic text-base md:text-lg leading-none truncate">{member.name}</p>
                               {member.linked_user_id && (
-                                <span className="text-[7px] font-black uppercase tracking-[0.2em] bg-brand-primary text-white px-1.5 py-0.5 rounded-full shrink-0">{t.profile.linked}</span>
+                                <span className="text-[7px] font-black uppercase tracking-[0.2em] bg-brand-primary text-brand-bg px-1.5 py-0.5 rounded-full shrink-0">{t.profile.linked}</span>
                               )}
                             </div>
                             <div className="flex flex-wrap items-center gap-y-1 gap-x-2 text-[8px] md:text-[9px] font-bold text-brand-secondary/40 uppercase tracking-widest">

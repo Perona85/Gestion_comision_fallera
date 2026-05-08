@@ -174,29 +174,48 @@ export default function Settings({ user, falla, setFalla }: Props) {
       title: t.settings.adminTools.confirmTitle,
       message: t.settings.adminTools.confirmMessage,
       onConfirm: async () => {
+        // Keep modal open but change message to show it is working
+        setModalConfig(prev => ({
+          ...prev,
+          type: 'info',
+          title: t.settings.adminTools.importing,
+          message: 'Processant fitxer i important dades, per favor espera...',
+          onConfirm: () => {} // Disable confirm button while importing
+        }));
+        
         setImporting(true);
         const reader = new FileReader();
         reader.onload = async (event) => {
           try {
             const data = JSON.parse(event.target?.result as string);
             await api.admin.import(data);
+            
+            // Clean up localStorage to avoid stale data issues
+            // but keep the token if possible (usually we want a full fresh session though)
+            // To be safe, we just reload and let init handle it
+            
             setModalConfig({
               isOpen: true,
               type: 'info',
               title: 'Èxit',
               message: t.settings.adminTools.success,
               onConfirm: () => {
+                setImporting(false);
+                // Clear user from local storage to force a fresh fetch from the new data
+                localStorage.removeItem('user');
                 window.location.reload();
               }
             });
           } catch (err: any) {
-            showAlert('Error', 'Error en importar dades: ' + err.message);
-          } finally {
             setImporting(false);
+            showAlert('Error', 'Error en importar dades: ' + err.message);
           }
         };
+        reader.onerror = () => {
+          setImporting(false);
+          showAlert('Error', 'Error en llegir el fitxer');
+        };
         reader.readAsText(file);
-        setModalConfig(prev => ({ ...prev, isOpen: false }));
       }
     });
   };
@@ -615,7 +634,7 @@ export default function Settings({ user, falla, setFalla }: Props) {
                              {fallaForm.logo ? <img src={fallaForm.logo} alt="Logo" className="max-w-full max-h-full object-contain logo-profiled" /> : <Plus size={32} className="text-brand-secondary/10" />}
                           </div>
                           <input type="file" accept="image/*" disabled={!isAdmin} id="logo-upload" className="hidden" onChange={(e) => handleFileUpload(e, 'logo')} />
-                          <label htmlFor="logo-upload" className="w-full py-4 border border-brand-secondary/10 text-[10px] uppercase font-bold tracking-widest text-center cursor-pointer hover:bg-brand-secondary hover:text-white transition-all">Seleccionar Logotip</label>
+                          <label htmlFor="logo-upload" className="w-full py-4 border border-brand-secondary/10 text-[10px] uppercase font-bold tracking-widest text-center cursor-pointer hover:bg-brand-secondary hover:text-brand-bg transition-all">Seleccionar Logotip</label>
                        </div>
                     </div>
                     <div className="space-y-6">
@@ -625,7 +644,7 @@ export default function Settings({ user, falla, setFalla }: Props) {
                              {fallaForm.login_bg ? (fallaForm.login_bg_type === 'video' ? <video src={fallaForm.login_bg} className="w-full h-full object-cover" muted autoPlay loop /> : <img src={fallaForm.login_bg} alt="Login bg" className="w-full h-full object-cover" />) : <Plus size={32} className="text-brand-secondary/10" />}
                           </div>
                           <input type="file" accept="image/*,video/*" disabled={!isAdmin} id="bg-upload" className="hidden" onChange={(e) => handleFileUpload(e, 'login_bg')} />
-                          <label htmlFor="bg-upload" className="w-full py-4 border border-brand-secondary/10 text-[10px] uppercase font-bold tracking-widest text-center cursor-pointer hover:bg-brand-secondary hover:text-white transition-all">Seleccionar Fons</label>
+                          <label htmlFor="bg-upload" className="w-full py-4 border border-brand-secondary/10 text-[10px] uppercase font-bold tracking-widest text-center cursor-pointer hover:bg-brand-secondary hover:text-brand-bg transition-all">Seleccionar Fons</label>
                        </div>
                     </div>
                  </div>
@@ -743,7 +762,7 @@ export default function Settings({ user, falla, setFalla }: Props) {
                             checked={emailSettings.email_notify_events === '1'}
                             onChange={e => setEmailSettings({...emailSettings, email_notify_events: e.target.checked ? '1' : '0'})}
                           />
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-secondary/60 group-hover:text-brand-primary transition-colors">{t.settings.email.newEvents}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-secondary/60 group-hover:text-brand-primary transition-colors">Nous Esdeveniments</span>
                        </label>
                        <label className="flex items-center gap-3 cursor-pointer group">
                           <input 
@@ -752,7 +771,7 @@ export default function Settings({ user, falla, setFalla }: Props) {
                             checked={emailSettings.email_notify_quotas === '1'}
                             onChange={e => setEmailSettings({...emailSettings, email_notify_quotas: e.target.checked ? '1' : '0'})}
                           />
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-secondary/60 group-hover:text-brand-primary transition-colors">{t.settings.email.quotaApproval}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-secondary/60 group-hover:text-brand-primary transition-colors">Aprovació de Quotes</span>
                        </label>
                        <label className="flex items-center gap-3 cursor-pointer group">
                           <input 
@@ -761,7 +780,7 @@ export default function Settings({ user, falla, setFalla }: Props) {
                             checked={emailSettings.email_notify_charges === '1'}
                             onChange={e => setEmailSettings({...emailSettings, email_notify_charges: e.target.checked ? '1' : '0'})}
                           />
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-secondary/60 group-hover:text-brand-primary transition-colors">{t.settings.email.chargeApproval}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-secondary/60 group-hover:text-brand-primary transition-colors">Aprovació de Càrrecs</span>
                        </label>
                        <label className="flex items-center gap-3 cursor-pointer group">
                           <input 
@@ -770,7 +789,7 @@ export default function Settings({ user, falla, setFalla }: Props) {
                             checked={emailSettings.email_notify_reg_confirm === '1'}
                             onChange={e => setEmailSettings({...emailSettings, email_notify_reg_confirm: e.target.checked ? '1' : '0'})}
                           />
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-secondary/60 group-hover:text-brand-primary transition-colors">{t.settings.email.registrationConfirm}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-secondary/60 group-hover:text-brand-primary transition-colors">Confirmació d'Inscripció</span>
                        </label>
                        <label className="flex items-center gap-3 cursor-pointer group">
                           <input 
@@ -779,7 +798,7 @@ export default function Settings({ user, falla, setFalla }: Props) {
                             checked={emailSettings.email_notify_new_charge === '1'}
                             onChange={e => setEmailSettings({...emailSettings, email_notify_new_charge: e.target.checked ? '1' : '0'})}
                           />
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-secondary/60 group-hover:text-brand-primary transition-colors">{t.settings.email.newChargeNotify}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-brand-secondary/60 group-hover:text-brand-primary transition-colors">Nou Càrrec assignat</span>
                        </label>
                     </div>
                  </div>
@@ -790,7 +809,7 @@ export default function Settings({ user, falla, setFalla }: Props) {
                      disabled={savingEmail}
                      className="flex-1 py-4 bg-brand-secondary text-brand-bg font-bold uppercase tracking-widest text-[10px] hover:bg-brand-primary transition-all flex items-center justify-center gap-2"
                    >
-                     {savingEmail ? t.settings.email.saving : <><Save size={14} /> {t.settings.email.save}</>}
+                     {savingEmail ? 'Guardant...' : <><Save size={14} /> Guardar Configuració</>}
                    </button>
                    <button 
                      type="button"
@@ -798,7 +817,7 @@ export default function Settings({ user, falla, setFalla }: Props) {
                      disabled={testingEmail || !emailSettings.smtp_host}
                      className="py-4 px-8 border border-brand-secondary/10 text-brand-secondary/60 font-bold uppercase tracking-widest text-[10px] hover:bg-brand-secondary/5 transition-all flex items-center justify-center gap-2"
                    >
-                     {testingEmail ? t.settings.email.sending : <><Send size={14} /> {t.settings.email.testEmail}</>}
+                     {testingEmail ? 'Enviant...' : <><Send size={14} /> Prova de Correu</>}
                     </button>
                   </div>
                 </form>
@@ -812,18 +831,18 @@ export default function Settings({ user, falla, setFalla }: Props) {
                <section className="bg-brand-surface border border-brand-secondary/10 p-12 transition-colors">
                  <div className="flex items-center gap-4 mb-12">
                     <Cog className="text-brand-primary" size={24} />
-                    <h3 className="text-2xl font-serif italic tracking-tight">{t.settings.tabs.admin}</h3>
+                    <h3 className="text-2xl font-serif italic tracking-tight">Gestió del Sistema</h3>
                  </div>
 
                  <div className="space-y-12">
                     <div>
-                       <h5 className="text-[10px] uppercase font-bold tracking-widest text-brand-secondary/60 mb-6">{t.users.movementCategories}</h5>
+                       <h5 className="text-[10px] uppercase font-bold tracking-widest text-brand-secondary/60 mb-6">Categorías de Movimientos</h5>
                        <div className="space-y-4">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {categories.sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name)).map(c => (
                               <div key={c.id} className="flex items-center justify-between group p-3 hover:bg-brand-primary/5 border border-brand-secondary/5 transition-colors">
                                 <div className="flex flex-col">
-                                  <span className="text-[10px] font-black uppercase text-brand-secondary/20 leading-none mb-1">{c.type === 'income' ? t.users.income : t.users.expense}</span>
+                                  <span className="text-[10px] font-black uppercase text-brand-secondary/20 leading-none mb-1">{c.type === 'income' ? 'Ingreso' : 'Gasto'}</span>
                                   <span className="text-sm font-bold">{c.name}</span>
                                 </div>
                                 <button onClick={() => handleDeleteCategory(c.id)} className="p-2 text-brand-secondary/20 hover:text-rose-500 transition-colors opacity-0 group-hover:opacity-100">
@@ -836,7 +855,7 @@ export default function Settings({ user, falla, setFalla }: Props) {
                           <form onSubmit={handleAddCategory} className="pt-6 border-t border-brand-secondary/5 flex flex-col sm:flex-row gap-4">
                             <input 
                               type="text"
-                              placeholder={t.users.newCategory}
+                              placeholder="Nueva categoría..."
                               className="flex-1 bg-transparent border-b border-brand-secondary/10 px-2 py-3 text-sm outline-none focus:border-brand-primary"
                               value={newCat.name}
                               onChange={e => setNewCat({...newCat, name: e.target.value})}
@@ -846,24 +865,24 @@ export default function Settings({ user, falla, setFalla }: Props) {
                               value={newCat.type}
                               onChange={e => setNewCat({...newCat, type: e.target.value as any})}
                             >
-                              <option value="expense">{t.users.expense}</option>
-                              <option value="income">{t.users.income}</option>
+                              <option value="expense">Gasto</option>
+                              <option value="income">Ingreso</option>
                             </select>
-                            <button type="submit" className="px-6 py-3 bg-brand-secondary text-white hover:bg-brand-primary transition-all flex items-center justify-center gap-2 font-bold uppercase text-[10px] tracking-widest">
-                              <Plus size={16} /> {t.common.add}
+                            <button type="submit" className="px-6 py-3 bg-brand-secondary text-brand-bg hover:bg-brand-primary transition-all flex items-center justify-center gap-2 font-bold uppercase text-[10px] tracking-widest">
+                              <Plus size={16} /> Afegir
                             </button>
                           </form>
                        </div>
                     </div>
 
                     <div className="pt-8 border-t border-brand-secondary/5">
-                      <h5 className="text-[10px] uppercase font-bold tracking-widest text-brand-secondary/60 mb-6">{t.users.rolesAndPermissions}</h5>
+                      <h5 className="text-[10px] uppercase font-bold tracking-widest text-brand-secondary/60 mb-6">Roles i Permisos</h5>
                       <div className="grid sm:grid-cols-2 gap-4">
                          {roles.map(r => (
                            <div key={r.id} className="flex flex-col border border-brand-secondary/5 p-4 transition-colors">
                               <span className="text-sm font-bold mb-1">{r.name}</span>
                               <span className={`text-[9px] uppercase font-black tracking-widest ${r.can_manage_expenses ? 'text-brand-primary' : 'text-brand-secondary/20'}`}>
-                                {r.can_manage_expenses ? t.settings.roles.canManageExpenses : t.users.standard}
+                                {r.can_manage_expenses ? t.settings.roles.canManageExpenses : 'ESTÀNDARD'}
                               </span>
                            </div>
                          ))}
@@ -885,9 +904,9 @@ export default function Settings({ user, falla, setFalla }: Props) {
                      <div className="space-y-3 pt-4">
                         <button 
                           onClick={handleExport}
-                          className="w-full flex items-center gap-4 p-4 border border-brand-secondary/10 hover:bg-brand-secondary hover:text-white transition-all group"
+                          className="w-full flex items-center gap-4 p-4 border border-brand-secondary/10 hover:bg-brand-secondary hover:text-brand-bg transition-all group"
                         >
-                           <Download size={20} className="text-brand-primary group-hover:text-white transition-colors" />
+                           <Download size={20} className="text-brand-primary group-hover:text-brand-bg transition-colors" />
                            <span className="text-[9px] font-black uppercase tracking-widest leading-none">{t.settings.adminTools.export}</span>
                         </button>
                         
@@ -902,9 +921,9 @@ export default function Settings({ user, falla, setFalla }: Props) {
                           />
                           <label 
                             htmlFor="import-upload"
-                            className={`w-full flex items-center gap-4 p-4 border border-brand-secondary/10 hover:bg-brand-secondary hover:text-white transition-all cursor-pointer group ${importing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`w-full flex items-center gap-4 p-4 border border-brand-secondary/10 hover:bg-brand-secondary hover:text-brand-bg transition-all cursor-pointer group ${importing ? 'opacity-50 cursor-not-allowed' : ''}`}
                           >
-                             <Upload size={20} className="text-brand-primary group-hover:text-white transition-colors" />
+                             <Upload size={20} className="text-brand-primary group-hover:text-brand-bg transition-colors" />
                              <span className="text-[9px] font-black uppercase tracking-widest leading-none">
                                {importing ? t.settings.adminTools.importing : t.settings.adminTools.import}
                              </span>
